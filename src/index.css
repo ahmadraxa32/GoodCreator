@@ -1,0 +1,230 @@
+
+/* =========================================
+   GLOBAL RESPONSIVE CSS
+   Applies to all pages in the React project
+========================================= */
+
+/* Basic sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Prevent default browser spacing */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Allow the page to use the full screen */
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* React app should fill available width */
+#root {
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* Common containers */
+.container,
+.wrapper,
+.page-container,
+.content-wrapper,
+.section-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Images and media */
+img,
+video,
+iframe,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+/* Grid and flex children should be allowed to shrink */
+div,
+section,
+article,
+main,
+aside,
+header,
+footer {
+  min-width: 0;
+}
+
+/* Common grid layouts */
+[class*="grid"] {
+  min-width: 0;
+}
+
+[class*="grid"] > * {
+  min-width: 0;
+}
+
+/* Prevent long text from forcing page width */
+h1,
+h2,
+h3,
+h4,
+p,
+a,
+span,
+li {
+  overflow-wrap: break-word;
+}
+
+/* Forms should fit their parent */
+input,
+textarea,
+select,
+button {
+  max-width: 100%;
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  min-width: 0;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.table-wrapper,
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* =========================================
+   RESPONSIVE WIDTHS
+========================================= */
+
+/* Large screens */
+@media (min-width: 1400px) {
+  .container,
+  .wrapper,
+  .page-container,
+  .content-wrapper,
+  .section-container {
+    max-width: 1320px;
+  }
+}
+
+/* Laptop */
+@media (max-width: 1200px) {
+  .container,
+  .wrapper,
+  .page-container,
+  .content-wrapper,
+  .section-container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .container,
+  .wrapper,
+  .page-container,
+  .content-wrapper,
+  .section-container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  section {
+    max-width: 100%;
+  }
+
+  /* Common two-column layouts */
+  .two-column,
+  .two-col,
+  .hero-grid,
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Common flex layouts */
+  .flex-row,
+  .row-responsive {
+    flex-wrap: wrap;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .container,
+  .wrapper,
+  .page-container,
+  .content-wrapper,
+  .section-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  /* Prevent fixed-width elements from overflowing */
+  [style*="width"] {
+    max-width: 100%;
+  }
+
+  /* Common card grids */
+  .cards-grid,
+  .card-grid,
+  .services-grid,
+  .features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Buttons */
+  .button-group,
+  .btn-group,
+  .actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .container,
+  .wrapper,
+  .page-container,
+  .content-wrapper,
+  .section-container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

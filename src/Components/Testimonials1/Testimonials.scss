@@ -1,0 +1,479 @@
+// Wellcreator – Testimonials slider
+// All styles are scoped under .wc-testimonials to avoid conflicts.
+// Assumes DM Sans and Bricolage Grotesque are already loaded site-wide.
+
+.wc-testimonials {
+  // Customize here
+  --wc-navy: #1e2347;
+  --wc-navy-2: #3a4274;
+  --wc-amber: #f5a623;
+  --wc-pink: #c4244f;
+  --wc-white: #ffffff;
+  --wc-bg: #f6f7fa;
+  --wc-border: #e3e6ee;
+  --wc-star-empty: #d5d9e4;
+  --wc-radius: 10px;
+  --wc-slide-speed: 0.55s;
+  --wc-slide-ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+
+  --wc-font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wc-font-heading: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+
+  box-sizing: border-box;
+  width: 100%;
+  padding: 80px 20px;
+  background: var(--wc-white);
+  font-family: var(--wc-font-body);
+  color: var(--wc-navy);
+  overflow: hidden; // no horizontal scroll, ever
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &__container {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  // Header
+  &__header {
+    max-width: 560px;
+    margin: 0 auto 40px;
+    text-align: center;
+  }
+
+  &__label {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--wc-pink);
+    background: rgba(196, 36, 79, 0.08);
+    border-radius: 999px;
+  }
+
+  &__title {
+    margin: 0 0 12px;
+    font-family: var(--wc-font-heading);
+    font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--wc-navy);
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--wc-navy-2);
+  }
+
+  // Slider
+  &__viewport {
+    width: 100%;
+    overflow: hidden; // clips cards outside the visible window
+    padding: 14px 0 18px; // room for card shadow
+    touch-action: pan-y;
+  }
+
+  // All cards share one grid cell, so every card gets the tallest card's height
+  &__track {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+    width: calc(100% / var(--per));
+    padding: 0 12px;
+    transform: translateX(calc((var(--o) - var(--start)) * 100%));
+    transition:
+      transform var(--wc-slide-speed) var(--wc-slide-ease),
+      opacity var(--wc-slide-speed) ease,
+      visibility 0s linear var(--wc-slide-speed);
+    cursor: pointer;
+
+    &.is-active {
+      cursor: default;
+    }
+
+    &.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    // Card that wraps from one end to the other: snap, then fade in
+    &.is-wrap {
+      transition: none;
+      animation: wc-testimonials-fade var(--wc-slide-speed) ease both;
+    }
+  }
+
+  // Card
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    overflow: hidden;
+    background: var(--wc-white);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius);
+    box-shadow: 0 1px 3px rgba(30, 35, 71, 0.06);
+    opacity: 0.55;
+    transform: scale(0.95);
+    transition:
+      transform var(--wc-slide-speed) var(--wc-slide-ease),
+      opacity var(--wc-slide-speed) ease,
+      box-shadow var(--wc-slide-speed) ease,
+      border-color var(--wc-slide-speed) ease;
+
+    // Amber line that draws across the active card
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--wc-amber);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--wc-slide-speed) var(--wc-slide-ease);
+    }
+  }
+
+  &__item.is-active &__card {
+    opacity: 1;
+    transform: scale(1);
+    border-color: #d4d8e6;
+    box-shadow: 0 8px 24px rgba(30, 35, 71, 0.1);
+
+    &::before {
+      transform: scaleX(1);
+    }
+  }
+
+  // Single card in view (mobile): never dim it
+  @media (max-width: 639px) {
+    &__item.is-active &__card {
+      box-shadow: 0 4px 14px rgba(30, 35, 71, 0.08);
+    }
+  }
+
+  // Project header
+  &__project {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--wc-border);
+  }
+
+  &__project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 8px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--wc-navy-2);
+    background: rgba(58, 66, 116, 0.08);
+    border-radius: 999px;
+  }
+
+  &__date {
+    font-size: 0.8125rem;
+    color: var(--wc-navy-2);
+    opacity: 0.8;
+  }
+
+  &__project-name {
+    margin: 0 0 2px;
+    font-family: var(--wc-font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--wc-navy);
+  }
+
+  &__service {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--wc-navy-2);
+  }
+
+  // Quote body
+  &__body {
+    flex: 1 1 auto;
+  }
+
+  &__rating {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  &__stars {
+    display: flex;
+    gap: 2px;
+  }
+
+  &__star {
+    color: var(--wc-star-empty);
+    fill: var(--wc-star-empty);
+
+    &.is-filled {
+      color: var(--wc-amber);
+      fill: var(--wc-amber);
+    }
+  }
+
+  &__quote-icon {
+    color: var(--wc-navy);
+    fill: currentColor;
+    opacity: 0.12;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9688rem;
+    line-height: 1.65;
+    color: var(--wc-navy-2);
+    overflow-wrap: anywhere;
+  }
+
+  // Results
+  &__results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+
+  &__result {
+    display: flex;
+    flex-direction: column-reverse; // value on top, label below
+    justify-content: flex-end;
+    min-width: 0;
+    padding: 12px;
+    background: var(--wc-bg);
+    border: 1px solid var(--wc-border);
+    border-radius: 8px;
+  }
+
+  &__result-value {
+    margin: 0;
+    font-family: var(--wc-font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--wc-navy);
+    overflow-wrap: anywhere;
+  }
+
+  &__result-label {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--wc-navy-2);
+  }
+
+  // Author
+  &__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__avatar {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+
+    &--initials {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--wc-font-heading);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--wc-white);
+      background: var(--wc-navy);
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: var(--wc-font-heading);
+    font-size: 0.9688rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--wc-navy);
+  }
+
+  &__role {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--wc-navy-2);
+  }
+
+  // Controls: arrows + one dot per testimonial, single line
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  &__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--wc-navy);
+    background: var(--wc-white);
+    border: 1px solid var(--wc-border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      color: var(--wc-white);
+      background: var(--wc-navy);
+      border-color: var(--wc-navy);
+    }
+  }
+
+  &__dots {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 5px; // larger tap area
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    span {
+      display: block;
+      width: 8px;
+      height: 8px;
+      background: var(--wc-navy-2);
+      border-radius: 999px;
+      opacity: 0.25;
+      transition:
+        width var(--wc-slide-speed) var(--wc-slide-ease),
+        background 0.3s ease,
+        opacity 0.3s ease;
+    }
+
+    &:hover span {
+      opacity: 0.5;
+    }
+
+    // Active dot stretches into a pill
+    &.is-active span {
+      width: 28px;
+      background: var(--wc-amber);
+      opacity: 1;
+    }
+  }
+
+  &__arrow:focus-visible,
+  &__dot:focus-visible {
+    outline: 2px solid var(--wc-navy-2);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+
+  // Mobile
+  @media (max-width: 639px) {
+    padding: 52px 16px;
+
+    &__header {
+      margin-bottom: 20px;
+    }
+
+    &__item {
+      padding: 0 4px;
+    }
+
+    &__card {
+      padding: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__item,
+    &__card,
+    &__card::before,
+    &__dot span {
+      transition: none;
+    }
+
+    &__item.is-wrap {
+      animation: none;
+    }
+  }
+}
+
+@keyframes wc-testimonials-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

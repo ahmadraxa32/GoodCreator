@@ -1,0 +1,242 @@
+// Discovery "blueprint" design: everything is scoped under .db (no :root, no bare tag rules).
+$ink: #293462; $deep: #20294f; $pink: #d61c4e; $pink-d: #b5153f; $pink-t: #fdeef2;
+$text: #4a5273; $line: #d8dcea; $paper: #f7f8fc; $white: #fff;
+$fh: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+$fb: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+$mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+@mixin bp($w) { @media (max-width: $w) { @content; } }
+@mixin card { background: $white; border: 1.5px solid $ink; border-radius: 10px; box-shadow: 3px 3px 0 rgba($ink, .14); }
+@mixin hop { transition: transform .2s, box-shadow .2s; &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $pink; } }
+
+.db {
+  font-family: $fb; color: $text; line-height: 1.55; overflow-x: clip; background-color: $paper;
+  background-image: linear-gradient(rgba($ink, .05) 1px, transparent 1px), linear-gradient(90deg, rgba($ink, .05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  *, *::before, *::after { box-sizing: border-box; }
+  h1, h2, h3, p, ul, ol, li, button, em, b, span { overflow-wrap: break-word; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; list-style: none; }
+  h1, h2, h3 { font-family: $fh; color: $ink; letter-spacing: -.02em; line-height: 1.15; }
+  h3 { font-size: .98rem; }
+  section { padding: 28px 0; }
+  ul, ol, li, div { min-width: 0; }
+  button { font-family: inherit; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid $pink; outline-offset: 2px; }
+
+  .db-ico { display: inline-flex; }
+  .db-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .db-alt { background: rgba($white, .78); border-block: 1.5px solid $ink; }
+  .db-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
+  // sheet header
+  .db-sheet { display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); max-width: 26ch; }
+    &__no { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; font: 700 1rem $mono; color: $white; background: $ink; border-radius: 8px; box-shadow: 3px 3px 0 $pink; }
+    &__tag { margin: 0 0 2px; font: 600 .7rem $mono; letter-spacing: .1em; text-transform: uppercase; color: $pink; } }
+  .db-intro { margin: -4px 0 14px; max-width: 60ch; }
+
+  // buttons
+  .db-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .db-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; font: 600 .92rem $fb; text-decoration: none; color: $white; background: $pink; border: 1.5px solid $ink; border-radius: 8px; box-shadow: 3px 3px 0 $ink; cursor: pointer; transition: transform .15s, box-shadow .15s, background-color .2s;
+    &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $ink; background: $pink-d; }
+    &:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 $ink; }
+    svg { width: 15px; height: 15px; }
+    &--ghost { color: $ink; background: $white; &:hover { background: $pink-t; } } }
+  .db-round { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; color: $ink; background: $white; border: 1.5px solid $ink; border-radius: 50%; cursor: pointer; transition: background-color .2s, color .2s; &:hover { background: $ink; color: $white; } svg { width: 15px; height: 15px; } }
+
+  // HERO
+  .db-hero { padding: 36px 0 32px; }
+  .db-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: center; }
+  .db-pill { display: inline-block; margin-bottom: 12px; padding: 4px 12px; font: 600 .72rem $mono; letter-spacing: .1em; text-transform: uppercase; color: $pink; background: $pink-t; border: 1.5px solid $pink; border-radius: 6px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 700; max-width: 20ch; }
+  .db-lead { margin-top: 12px; max-width: 52ch; }
+
+  // live blueprint canvas
+  .db-canvas { @include card; overflow: hidden; }
+  .db-canvas__bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font: 600 .72rem $mono; color: $white; background: $ink;
+    b { font-size: .68rem; letter-spacing: .08em; color: #c9cee3; &.is-live { color: #ff8aa8; animation: db-blink 1.4s ease-in-out infinite; } } }
+  .db-canvas__grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 12px;
+    background-image: linear-gradient(rgba($ink, .06) 1px, transparent 1px), linear-gradient(90deg, rgba($ink, .06) 1px, transparent 1px); background-size: 16px 16px; }
+  .p-vision, .p-users, .p-find { grid-column: span 2; }
+  .p-prio, .p-road { grid-column: span 3; }
+  .db-panel { padding: 9px 10px; background: transparent; border: 1.5px dashed $line; border-radius: 8px; opacity: .4; transform: scale(.97); transition: opacity .5s, transform .5s, background-color .5s, border-color .5s, box-shadow .5s;
+    &.is-on { opacity: 1; transform: none; background: $white; border: 1.5px solid $ink; }
+    &.is-now { border-color: $pink; box-shadow: 0 0 0 3px rgba($pink, .16); }
+    u { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: $line; &.short { width: 60%; } }
+    ul { display: grid; gap: 4px; } li { display: flex; align-items: center; gap: 6px; font-size: .76rem; svg { width: 13px; height: 13px; color: $pink; } } }
+  .db-panel__t { margin: 0 0 2px; font: 700 .64rem $mono; letter-spacing: .08em; text-transform: uppercase; color: $pink; }
+  .db-avatars { display: flex; margin-top: 4px; i { width: 20px; height: 20px; margin-right: -5px; border-radius: 50%; background: $ink; border: 2px solid $white; &:nth-child(2) { background: $pink; } &:nth-child(3) { background: #8a90ad; } } }
+  .db-bars { display: flex; align-items: flex-end; gap: 5px; height: 34px; margin-top: 4px; u { flex: 1; margin: 0; height: var(--h); background: $ink; border-radius: 2px; &:nth-child(2n) { background: $pink; } } }
+  .db-track { position: relative; display: flex; justify-content: space-between; align-items: center; height: 18px; margin-top: 6px;
+    span { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: $line; }
+    i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: $white; border: 2px solid $pink; } }
+  .db-stamp { position: absolute; right: 14px; bottom: 12px; padding: 4px 12px; font: 700 .8rem $mono; letter-spacing: .12em; text-transform: uppercase; color: $pink; border: 2.5px solid $pink; border-radius: 6px; background: rgba($white, .92); transform: rotate(-8deg) scale(1.6); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none;
+    &.is-on { opacity: 1; transform: rotate(-8deg) scale(1); } }
+  .db-canvas__text { padding: 9px 14px; font-size: .9rem; color: $ink; background: $pink-t; border-top: 1.5px solid $ink; }
+  .db-canvas__ctrl { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1.5px solid $ink; }
+  .db-chips { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; font-size: .68rem; font-weight: 600; color: $text; background: $white; border: 1.5px solid $line; border-radius: 6px; cursor: pointer; transition: all .2s;
+      &:hover { border-color: $pink; } &.is-done { color: $ink; border-color: $ink; }
+      &.is-on { color: $white; background: $pink; border-color: $pink; } } }
+
+  // WHY: decision board
+  .db-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .db-col { @include card; padding: 0; overflow: hidden;
+    header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font: 700 .74rem $mono; letter-spacing: .06em; text-transform: uppercase; color: $white; background: $ink; span { padding: 1px 8px; border-radius: 10px; background: rgba($white, .2); } }
+    ul { display: grid; gap: 6px; padding: 8px; }
+    &--1 header { background: $deep; } &--2 header { background: $pink; } }
+  .db-k { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: $paper; border: 1px solid $line; border-radius: 8px; animation: db-in .4s ease;
+    .db-ico { color: $pink; margin-top: 2px; }
+    span { display: grid; gap: 1px; min-width: 0; } b { font-size: .86rem; color: $ink; } em { font-style: normal; font-size: .78rem; } }
+  .db-col--2 .db-k { background: $pink-t; border-color: rgba($pink, .35); }
+
+  // DISCOVER: radar
+  .db-radar { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .db-radar__svg { display: block; width: 100%; height: auto; padding: 8px; background: $white; border: 1.5px solid $ink; border-radius: 50%; box-shadow: 3px 3px 0 rgba($ink, .14);
+    .r { fill: none; stroke: $line; stroke-width: 1; }
+    .core { fill: $ink; }
+    .db-sweep { transform-origin: 100px 100px; }
+    .blip { .dot { fill: #8a90ad; transition: fill .3s; } .halo { fill: none; stroke: $pink; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      &.is-on .dot { fill: $pink; } &.is-on .halo { opacity: 1; animation: db-ping 1.4s ease-out infinite; } }
+    &.is-live .db-sweep { animation: db-spin 5s linear infinite; } }
+  .db-radar__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start;
+    button { display: flex; gap: 10px; width: 100%; padding: 10px 12px; text-align: left; color: $text; @include card; cursor: pointer; @include hop;
+      b { flex-shrink: 0; font: 700 1.2rem/1 $mono; color: $pink; opacity: .45; transition: opacity .2s; }
+      span { display: grid; gap: 4px; } strong { font-family: $fh; color: $ink; font-size: .94rem; } em { font-style: normal; font-size: .84rem; animation: db-in .3s ease; }
+      &.is-on { border-color: $pink; box-shadow: 4px 4px 0 $pink; b { opacity: 1; } } } }
+
+  // PROCESS: gantt
+  .db-gantt { display: grid; gap: 6px; padding: 12px; @include card;
+    li { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); gap: 12px; align-items: center; }
+    button { display: flex; align-items: center; gap: 10px; padding: 2px 0; text-align: left; color: $text; background: none; border: 0; cursor: pointer; font-size: .9rem; font-weight: 600;
+      b { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 22px; font: 700 .72rem $mono; color: $ink; background: $paper; border: 1.5px solid $ink; border-radius: 5px; transition: all .3s; } }
+    .db-gantt__track { position: relative; height: 22px; border-radius: 5px; background: repeating-linear-gradient(90deg, rgba($ink, .06) 0 1px, transparent 1px 12%);
+      u { position: absolute; top: 3px; bottom: 3px; display: block; overflow: hidden; background: rgba($pink, .14); border: 1.5px solid $pink; border-radius: 5px; }
+      i { display: block; width: 0; height: 100%; background: $pink; } }
+    li.is-done i { width: 100%; } li.is-run i { animation: db-fill 1.8s linear forwards; }
+    li.is-done b, li.is-run b { color: $white; background: $pink; border-color: $pink; } li.is-run button { color: $ink; }
+    li:not(.is-done):not(.is-run) .db-gantt__track u { opacity: .55; } }
+  .db-callout { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; padding: 10px 14px; background: $pink-t; border: 1.5px solid $ink; border-left: 5px solid $pink; border-radius: 10px;
+    div { animation: db-in .35s ease; } b { font: 700 .72rem $mono; letter-spacing: .08em; text-transform: uppercase; color: $pink; } p { margin-top: 2px; color: $ink; }
+    .db-btn { padding: 8px 14px; flex-shrink: 0; } }
+
+  // DELIVERABLES: files + ring
+  .db-files { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .db-ring { position: relative; width: 112px; height: 112px; @include card; border-radius: 50%; padding: 6px;
+    svg { width: 100%; height: 100%; transform: rotate(-90deg); .bg { fill: none; stroke: $line; stroke-width: 7; } .fg { fill: none; stroke: $pink; stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .5s ease; } }
+    b { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 700 1.6rem/1 $fh; color: $ink; small { font: 600 .75rem $mono; color: $text; } } }
+  .db-files__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px;
+    button { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 9px 12px; text-align: left; font-size: .86rem; font-weight: 500; color: $text; background: $white; border: 1.5px solid $line; border-radius: 8px; cursor: pointer; transition: all .2s;
+      &:hover { border-color: $pink; }
+      &.queued { opacity: .55; } &.done { border-color: $ink; color: $ink; } &.done .db-st { color: $pink; }
+      &.is-sel { border-color: $pink; background: $pink-t; box-shadow: 3px 3px 0 $pink; font-weight: 600; } } }
+  .db-st { display: inline-grid; place-items: center; flex-shrink: 0; width: 18px; height: 18px; }
+  .db-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid $line; border-top-color: $pink; animation: db-rot .7s linear infinite; }
+  .db-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 10px 14px; background: $white; border: 1.5px solid $ink; border-radius: 10px;
+    div { animation: db-in .3s ease; } b { font-family: $fh; color: $ink; } p { font-size: .9rem; margin-top: 2px; }
+    button { flex-shrink: 0; padding: 4px 12px; font-size: .78rem; font-weight: 600; color: $pink; background: $white; border: 1.5px solid $pink; border-radius: 6px; cursor: pointer; &:hover { color: $white; background: $pink; } } }
+
+  // BEFORE / AFTER: reveal slider
+  .db-wipe { position: relative; @include card; overflow: hidden;
+    ul { display: grid; }
+    li { display: grid; border-bottom: 1px solid $line; &:last-child { border-bottom: 0; } }
+    p { grid-area: 1 / 1; display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: .92rem; }
+    .b { color: $text; background: $paper; svg { color: #8a90ad; } }
+    .a { color: $ink; font-weight: 600; background: $pink-t; clip-path: inset(0 0 0 calc(100% - var(--x))); svg { color: $pink; } }
+    &__head { display: flex; justify-content: space-between; padding: 7px 14px; font: 700 .68rem $mono; letter-spacing: .08em; text-transform: uppercase; color: $white; background: $ink; span:last-child { color: #ff8aa8; } }
+    &__line { position: absolute; top: 0; bottom: 0; left: calc(100% - var(--x)); width: 3px; margin-left: -1px; background: $pink; box-shadow: 0 0 0 2px rgba($pink, .25); pointer-events: none;
+      &::after { content: ""; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: $pink; border: 3px solid $white; } }
+    &__ctrl { display: flex; align-items: center; gap: 12px; margin-top: 10px; label { font: 600 .74rem $mono; letter-spacing: .04em; text-transform: uppercase; color: $ink; }
+      input { flex: 1; min-width: 80px; accent-color: $pink; } } }
+
+  // WHO: tabs + situation -> focus
+  .db-tabs { display: flex; gap: 8px; margin-bottom: 10px; padding: 2px 2px 8px; overflow-x: auto; scrollbar-width: thin;
+    button { display: inline-flex; align-items: center; flex: none; gap: 8px; padding: 8px 14px; font-size: .86rem; font-weight: 600; color: $text; background: $white; border: 1.5px solid $ink; border-radius: 8px; cursor: pointer; transition: all .2s; box-shadow: 2px 2px 0 rgba($ink, .14);
+      .db-ico { color: $pink; } &:hover { border-color: $pink; }
+      &.is-on { color: $white; background: $ink; box-shadow: 3px 3px 0 $pink; .db-ico { color: #ff8aa8; } } } }
+  .db-match { display: grid; grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); align-items: center; gap: 0; }
+  .db-node { padding: 14px 16px; @include card; animation: db-in .35s ease;
+    .db-ico svg { width: 26px; height: 26px; color: $pink; } h3 { margin-top: 6px; font-size: 1.05rem; }
+    span { font: 700 .68rem $mono; letter-spacing: .08em; text-transform: uppercase; color: $pink; } p { margin-top: 4px; color: $ink; font-weight: 500; }
+    &--out { background: $pink-t; border-color: $pink; box-shadow: 3px 3px 0 $pink; } }
+  .db-wire { position: relative; height: 3px; margin: 0 4px; background: repeating-linear-gradient(90deg, $pink 0 6px, transparent 6px 12px); background-size: 12px 3px; animation: db-march .6s linear infinite;
+    &::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5.5px solid transparent; border-left-color: $pink; } }
+
+  // FAQ: chat
+  .db-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+  .db-faq .db-sheet { position: sticky; top: 16px; }
+  .db-chat { display: grid; gap: 8px; }
+  .db-qa h3 { font-size: inherit; }
+  .db-q { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-left: auto; padding: 10px 14px; text-align: left; font: 600 .94rem $fh; color: $white; background: $ink; border: 1.5px solid $ink; border-radius: 12px 12px 3px 12px; cursor: pointer; transition: background-color .2s;
+    &:hover { background: $deep; } .db-ico { transition: transform .25s; } }
+  .db-qa.open .db-q { background: $pink; border-color: $pink; .db-ico { transform: rotate(45deg); } }
+  .db-a { margin-top: 6px; &[hidden] { display: none; }
+    p { max-width: 94%; padding: 10px 14px; font-size: .92rem; color: $ink; @include card; border-radius: 12px 12px 12px 3px; animation: db-in .3s ease; } }
+  .db-typing { display: inline-flex; gap: 5px; padding: 12px 16px; @include card; border-radius: 12px 12px 12px 3px;
+    i { width: 7px; height: 7px; border-radius: 50%; background: $pink; animation: db-bounce 1s ease-in-out infinite; &:nth-child(2) { animation-delay: .15s; } &:nth-child(3) { animation-delay: .3s; } } }
+
+  // CTA
+  .db-cta { padding: 8px 0 36px; }
+  .db-cta__box { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; max-width: 1080px; color: #c9cee3; background: $ink; border: 1.5px solid $ink; border-radius: 12px; box-shadow: 5px 5px 0 $pink;
+    h2 { margin-bottom: 4px; font-size: clamp(1.35rem, 2.4vw, 1.8rem); color: $white; } p { max-width: 54ch; }
+    .db-btn { flex-shrink: 0; box-shadow: 3px 3px 0 $white; &:hover { box-shadow: 4px 4px 0 $white; } } }
+
+  // scroll reveal
+  .db-reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; &.in { opacity: 1; transform: none; } }
+
+  // ---------- responsive ----------
+  @include bp(960px) {
+    .db-hero__grid, .db-faq { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .db-faq .db-sheet { position: static; }
+    .db-radar { grid-template-columns: minmax(0, 1fr); justify-items: center; .db-radar__svg { max-width: 260px; } .db-radar__list { width: 100%; } }
+  }
+  @include bp(700px) {
+    section { padding: 22px 0; }
+    .db-board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .db-radar__list { grid-template-columns: minmax(0, 1fr); }
+    .db-gantt li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .db-files { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .db-files__grid { width: 100%; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    .db-match { grid-template-columns: minmax(0, 1fr); justify-items: stretch;
+      .db-wire { width: 3px; height: 34px; margin: 4px auto; background: repeating-linear-gradient(180deg, $pink 0 6px, transparent 6px 12px); animation-name: db-march-v; &::after { right: auto; left: -4px; top: auto; bottom: -2px; border: 5.5px solid transparent; border-top-color: $pink; } } }
+    .db-cta__box { flex-direction: column; align-items: flex-start; padding: 20px 16px; .db-btn { width: 100%; } }
+    .db-actions .db-btn { flex: 1 1 auto; }
+  }
+  @include bp(560px) {
+    .db-wrap { padding: 0 14px; }
+    .db-hero { padding: 24px 0; }
+    .db-sheet { gap: 10px; &__no { width: 38px; height: 38px; font-size: .88rem; } }
+    .db-canvas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px;
+      .p-vision, .p-users, .p-find, .p-prio { grid-column: span 1; } .p-road { grid-column: span 2; } }
+    .db-chips button { font-size: .62rem; padding: 5px 1px; .db-ico { display: none; } }
+    .db-callout, .db-preview { flex-wrap: wrap; }
+    .db-wipe__ctrl { flex-wrap: wrap; label { flex: 1 1 100%; } }
+    .db-actions .db-btn { flex: 1 1 100%; }
+    .db-q { font-size: .88rem; } .db-a p { max-width: 100%; }
+  }
+  @include bp(360px) {
+    .db-wrap { padding: 0 10px; }
+    h1 { font-size: 1.65rem; }
+    .db-chips button { font-size: .56rem; }
+    .db-sheet h2 { font-size: 1.3rem; }
+    .db-tabs button { padding: 7px 10px; font-size: .8rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+    .db-reveal { opacity: 1; transform: none; }
+    .db-gantt li.is-run i { width: 100%; }
+    .db-panel { opacity: 1; transform: none; }
+  }
+}
+
+@keyframes db-blink { 50% { opacity: .45; } }
+@keyframes db-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes db-ping { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes db-spin { to { transform: rotate(360deg); } }
+@keyframes db-rot { to { transform: rotate(360deg); } }
+@keyframes db-fill { to { width: 100%; } }
+@keyframes db-march { to { background-position: 12px 0; } }
+@keyframes db-march-v { to { background-position: 0 12px; } }
+@keyframes db-bounce { 50% { transform: translateY(-4px); opacity: .6; } }

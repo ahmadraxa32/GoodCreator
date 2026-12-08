@@ -1,0 +1,898 @@
+// Everything is scoped under .wc-contact-section. No global selectors, no global variables.
+.wc-contact-section {
+  --cs-navy: #2d3461;
+  --cs-deep: #1e2347;
+  --cs-navy-2: #3a4274;
+  --cs-crimson: #d61c4e;
+  --cs-amber: #f5a623;
+  --cs-bg: #f5f7fb;
+  --cs-text: #19233d;
+  --cs-muted: #526078;
+  --cs-muted-dark: #aab0d0;
+  // Load Bricolage Grotesque and DM Sans in your app; the stacks fall back to system fonts.
+  --cs-font-head:
+    "Bricolage Grotesque", "DM Sans", Inter, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --cs-font-body:
+    "DM Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  // Theme tokens (light)
+  --cs-surface: transparent;
+  --cs-heading: var(--cs-navy);
+  --cs-body: var(--cs-muted);
+  --cs-eyebrow: var(--cs-crimson);
+  --cs-box: var(--cs-bg);
+  --cs-accent: var(--cs-crimson);
+  --cs-card: #ffffff;
+  --cs-card-text: var(--cs-text);
+  --cs-line: #d3d9e6;
+  --cs-field: #ffffff;
+  --cs-label: var(--cs-navy);
+  --cs-soft: var(--cs-muted);
+  --cs-err: #c4123f;
+  --cs-chip-on: var(--cs-navy);
+  --cs-chip-text: #ffffff;
+  --cs-dd-bg: #ffffff;
+  --cs-dd-text: #19233d;
+  --cs-dd-hover: #f5f7fb;
+  --cs-shadow: 0 10px 30px rgba(30, 35, 71, 0.07);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  overflow-x: clip;
+  padding: clamp(36px, 6vw, 64px) 0;
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  font-family: var(--cs-font-body);
+  line-height: 1.55;
+
+  &.wc-contact-section--dark {
+    --cs-surface: var(--cs-deep);
+    --cs-heading: #ffffff;
+    --cs-body: var(--cs-muted-dark);
+    --cs-eyebrow: var(--cs-amber);
+    --cs-box: rgba(255, 255, 255, 0.06);
+    --cs-accent: var(--cs-amber);
+    --cs-card: var(--cs-navy);
+    --cs-card-text: #ffffff;
+    --cs-line: rgba(255, 255, 255, 0.22);
+    --cs-field: rgba(255, 255, 255, 0.06);
+    --cs-label: #ffffff;
+    --cs-soft: var(--cs-muted-dark);
+    --cs-err: #ff9db6;
+    --cs-chip-on: var(--cs-amber);
+    --cs-chip-text: var(--cs-deep);
+    --cs-dd-bg: var(--cs-deep);
+    --cs-dd-text: #ffffff;
+    --cs-dd-hover: var(--cs-navy-2);
+    --cs-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  address,
+  fieldset,
+  legend {
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  address {
+    font-style: normal;
+  }
+  fieldset {
+    border: 0;
+    min-width: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+  }
+
+  .cs-inner {
+    width: min(1160px, calc(100% - 40px));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+    > * {
+      min-width: 0;
+    }
+  }
+
+  // Left side: intro
+  .cs-eyebrow {
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cs-eyebrow);
+  }
+  .cs-title {
+    font-family: var(--cs-font-head);
+    font-size: clamp(1.8rem, 4.6cqi, 2.7rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    color: var(--cs-heading);
+    text-wrap: balance;
+  }
+  .cs-subtitle {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: var(--cs-heading);
+  }
+  .cs-description {
+    margin-top: 14px;
+    max-width: 52ch;
+    color: var(--cs-body);
+    font-size: 1.02rem;
+  }
+
+  // Contact details: plain boxes with an accent edge
+  .cs-details {
+    display: grid;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .cs-box {
+    padding: 16px 18px;
+    border-left: 3px solid var(--cs-accent);
+    border-radius: 0 12px 12px 0;
+    background: var(--cs-box);
+    overflow-wrap: anywhere;
+    p,
+    address {
+      color: var(--cs-body);
+      font-size: 0.95rem;
+    }
+    small {
+      display: block;
+      margin-bottom: 1px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cs-soft);
+    }
+    a {
+      color: var(--cs-heading);
+      font-weight: 650;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
+      &:focus-visible {
+        outline: 3px solid var(--cs-crimson);
+        outline-offset: 2px;
+      }
+    }
+    p + p {
+      margin-top: 10px;
+    }
+  }
+  .cs-offices-title {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cs-soft);
+  }
+  .cs-office__name {
+    font-family: var(--cs-font-head);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--cs-heading);
+  }
+  .cs-office__country {
+    margin-top: 1px;
+    font-size: 0.84rem;
+    font-weight: 650;
+    color: var(--cs-accent);
+  }
+  .cs-office__address {
+    margin-top: 8px;
+  }
+  .cs-office__phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 10px;
+  }
+
+  .cs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 18px;
+  }
+  .cs-response {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: var(--cs-heading);
+    svg {
+      color: var(--cs-amber);
+      flex: none;
+    }
+  }
+  .cs-social {
+    display: flex;
+    gap: 8px;
+    a {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--cs-line);
+      color: var(--cs-heading);
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      transition:
+        background 0.2s,
+        color 0.2s;
+      &:hover {
+        background: var(--cs-crimson);
+        border-color: var(--cs-crimson);
+        color: #fff;
+      }
+      &:focus-visible {
+        outline: 3px solid var(--cs-crimson);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  // Form card
+  .cs-form-wrap {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .cs-form,
+  .cs-done {
+    background: var(--cs-card);
+    border-left: 2px solid var(--cs-line);
+    color: var(--cs-card-text);
+  }
+  .cs-form {
+    display: grid;
+    gap: 16px;
+    padding: 20px 16px;
+  }
+  .cs-form__head {
+    display: grid;
+    gap: 4px;
+  }
+  .cs-demo {
+    font-size: 0.8rem;
+    color: var(--cs-soft);
+  }
+  .cs-form__title {
+    font-family: var(--cs-font-head);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--cs-heading);
+  }
+  .cs-form__subtitle {
+    font-size: 0.92rem;
+    color: var(--cs-soft);
+  }
+  .cs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    > * {
+      min-width: 0;
+    }
+  }
+
+  // Fields
+  .cs-field {
+    position: relative;
+    margin: 0;
+  }
+  .cs-label {
+    display: block;
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cs-label);
+  }
+  .cs-req {
+    color: var(--cs-crimson);
+  }
+  .cs-opt {
+    font-weight: 400;
+    color: var(--cs-soft);
+  }
+  .cs-hint {
+    margin-top: 5px;
+    font-size: 0.76rem;
+    color: var(--cs-soft);
+  }
+  .cs-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cs-err);
+    svg {
+      flex: none;
+      margin-top: 2px;
+    }
+  }
+
+  .cs-input {
+    position: relative;
+    > input,
+    > select,
+    > textarea {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid var(--cs-line);
+      border-radius: 8px;
+      background: var(--cs-field);
+      color: var(--cs-card-text);
+      font-size: 0.95rem;
+      transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+      &::placeholder {
+        color: #8a92b2;
+      }
+      &:hover:not(:disabled) {
+        border-color: var(--cs-navy-2);
+      }
+      &:focus {
+        outline: none;
+        border-color: var(--cs-crimson);
+        box-shadow: 0 0 0 3px rgba(214, 28, 78, 0.15);
+      }
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+    > textarea {
+      resize: vertical;
+      min-height: 120px;
+      padding-bottom: 28px;
+    }
+  }
+  .cs-input--select {
+    > select {
+      appearance: none;
+      padding-right: 38px;
+      cursor: pointer;
+      option {
+        color: #19233d;
+      }
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--cs-soft);
+      border-bottom: 2px solid var(--cs-soft);
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+  }
+  .cs-count {
+    position: absolute;
+    right: 12px;
+    bottom: 9px;
+    font-size: 0.72rem;
+    color: var(--cs-soft);
+    pointer-events: none;
+  }
+  .cs-field.has-error .cs-input > input,
+  .cs-field.has-error .cs-input > select,
+  .cs-field.has-error .cs-input > textarea,
+  .cs-field.has-error .cs-phone .form-control {
+    border-color: var(--cs-err);
+  }
+
+  // Phone input (react-phone-input-2) restyled to the brand
+  .cs-phone {
+    width: 100%;
+    .form-control.cs-phone__input {
+      width: 100%;
+      height: 46px;
+      padding: 10px 14px 10px 62px;
+      border: 1px solid var(--cs-line);
+      border-radius: 8px;
+      background: var(--cs-field);
+      color: var(--cs-card-text);
+      font-size: 0.95rem;
+      line-height: normal;
+      box-shadow: none;
+      &:hover:not(:disabled) {
+        border-color: var(--cs-navy-2);
+      }
+      &:focus {
+        border-color: var(--cs-crimson);
+        box-shadow: 0 0 0 3px rgba(214, 28, 78, 0.15);
+      }
+      &:disabled {
+        opacity: 0.6;
+      }
+    }
+    .flag-dropdown {
+      border: 0;
+      border-right: 1px solid var(--cs-line);
+      border-radius: 8px 0 0 8px;
+      background: transparent;
+      &.open,
+      &.open .selected-flag {
+        background: var(--cs-dd-hover);
+        border-radius: 8px 0 0 8px;
+      }
+    }
+    .selected-flag {
+      width: 52px;
+      padding-left: 12px;
+      border-radius: 8px 0 0 8px;
+      &:hover,
+      &:focus {
+        background: rgba(127, 134, 170, 0.16);
+      }
+      .arrow {
+        left: 28px;
+        border-top-color: var(--cs-soft);
+        &.up {
+          border-bottom-color: var(--cs-soft);
+        }
+      }
+    }
+    .country-list {
+      width: min(320px, calc(100vw - 56px));
+      max-height: 240px;
+      margin-top: 6px;
+      border: 1px solid var(--cs-line);
+      border-radius: 10px;
+      background: var(--cs-dd-bg);
+      color: var(--cs-dd-text);
+      box-shadow: 0 12px 30px rgba(30, 35, 71, 0.2);
+      .search {
+        padding: 8px 10px;
+        background: var(--cs-dd-bg);
+      }
+      .search-box {
+        width: 100%;
+        min-height: 38px;
+        margin: 0;
+        padding: 6px 10px;
+        border: 1px solid var(--cs-line);
+        border-radius: 6px;
+        background: var(--cs-field);
+        color: var(--cs-dd-text);
+      }
+      .country {
+        padding: 8px 12px;
+        &:hover,
+        &.highlight {
+          background: var(--cs-dd-hover);
+        }
+        .dial-code {
+          color: var(--cs-soft);
+        }
+      }
+      .divider {
+        border-bottom-color: var(--cs-line);
+      }
+      .no-entries-message {
+        color: var(--cs-soft);
+        padding: 8px 12px;
+      }
+    }
+  }
+
+  // Radio chips
+  .cs-choice .cs-label {
+    margin-bottom: 8px;
+  }
+  .cs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cs-chip {
+    cursor: pointer;
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--cs-line);
+      border-radius: 8px;
+      background: var(--cs-field);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    &:hover span {
+      border-color: var(--cs-navy-2);
+    }
+    input:checked + span {
+      background: var(--cs-chip-on);
+      border-color: var(--cs-chip-on);
+      color: var(--cs-chip-text);
+    }
+    input:focus-visible + span {
+      outline: 3px solid var(--cs-crimson);
+      outline-offset: 2px;
+    }
+  }
+
+  // File upload
+  .cs-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 12px 14px;
+    border: 1px dashed var(--cs-line);
+    border-radius: 8px;
+    background: var(--cs-field);
+    cursor: pointer;
+    text-align: center;
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    &:hover,
+    &.is-drag {
+      border-color: var(--cs-crimson);
+    }
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--cs-crimson);
+      outline-offset: 2px;
+    }
+  }
+  .cs-drop__icon {
+    flex: none;
+    display: grid;
+    color: var(--cs-accent);
+  }
+  .cs-drop__text {
+    font-size: 0.9rem;
+    color: var(--cs-soft);
+    strong {
+      color: var(--cs-accent);
+      font-weight: 700;
+    }
+  }
+  .cs-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--cs-line);
+    border-radius: 8px;
+    background: var(--cs-field);
+  }
+  .cs-file__icon {
+    flex: none;
+    display: grid;
+    color: var(--cs-accent);
+  }
+  .cs-file__meta {
+    flex: 1;
+    min-width: 0;
+    strong {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 650;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    small {
+      color: var(--cs-soft);
+      font-size: 0.76rem;
+    }
+  }
+  .cs-file__remove {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cs-soft);
+    &:hover:not(:disabled) {
+      background: rgba(214, 28, 78, 0.1);
+      color: var(--cs-crimson);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--cs-crimson);
+      outline-offset: 1px;
+    }
+  }
+
+  // Consent, summaries, buttons
+  .cs-consent {
+    label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--cs-soft);
+      cursor: pointer;
+    }
+    input {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--cs-crimson);
+      cursor: pointer;
+    }
+    a {
+      color: var(--cs-accent);
+      font-weight: 600;
+    }
+    &.has-error label {
+      color: var(--cs-err);
+    }
+  }
+  .cs-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(214, 28, 78, 0.08);
+    border: 1px solid rgba(214, 28, 78, 0.35);
+    color: var(--cs-err);
+    font-size: 0.88rem;
+    font-weight: 600;
+    svg {
+      flex: none;
+      margin-top: 2px;
+    }
+  }
+
+  .cs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    padding: 0 24px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+    &:focus-visible {
+      outline: 3px solid var(--cs-amber);
+      outline-offset: 2px;
+    }
+    &:disabled {
+      cursor: progress;
+    }
+  }
+  .cs-btn--primary {
+    background: var(--cs-crimson);
+    color: #fff;
+    &:hover:not(:disabled) {
+      background: #b9163f;
+    }
+    &.is-loading {
+      background: var(--cs-navy-2);
+    }
+  }
+  .cs-btn--ghost {
+    width: auto;
+    background: transparent;
+    color: var(--cs-heading);
+    border-color: var(--cs-line);
+    &:hover {
+      border-color: var(--cs-crimson);
+      color: var(--cs-crimson);
+    }
+  }
+  .cs-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: cs-spin 0.7s linear infinite;
+  }
+
+  // Success and demo states
+  .cs-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 36px 20px;
+    text-align: center;
+  }
+  .cs-done__icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--cs-amber);
+    color: var(--cs-deep);
+  }
+  .cs-done.is-demo .cs-done__icon {
+    background: rgba(245, 166, 35, 0.2);
+    color: var(--cs-amber);
+  }
+  .cs-done__title {
+    font-family: var(--cs-font-head);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--cs-heading);
+    &:focus {
+      outline: none;
+    }
+  }
+  .cs-done__text {
+    max-width: 44ch;
+    margin-bottom: 8px;
+    color: var(--cs-soft);
+  }
+
+  // Layouts (driven by the width of the space the section sits in)
+  @container (min-width: 901px) {
+    &.wc-contact-section--split .cs-inner {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+    &.wc-contact-section--compact .cs-inner {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(20px, 3vw, 36px);
+    }
+  }
+  &.wc-contact-section--centered {
+    .cs-inner {
+      width: min(900px, calc(100% - 40px));
+      gap: 28px;
+    }
+    .cs-info {
+      text-align: center;
+    }
+    .cs-info__intro {
+      max-width: 640px;
+      margin-inline: auto;
+    }
+    .cs-description {
+      margin-inline: auto;
+    }
+    .cs-details {
+      text-align: left;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .cs-offices-title {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+    .cs-meta {
+      justify-content: center;
+    }
+    .cs-form-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin-inline: auto;
+    }
+  }
+  &.wc-contact-section--compact {
+    padding: clamp(28px, 4vw, 44px) 0;
+    .cs-title {
+      font-size: clamp(1.5rem, 3.6cqi, 2rem);
+    }
+    .cs-box {
+      padding: 12px 16px;
+    }
+  }
+
+  // The form card sets its own columns from its own width
+  @container (min-width: 480px) {
+    .cs-form {
+      padding: 26px 24px;
+      gap: 18px;
+    }
+    .cs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .cs-span-2 {
+      grid-column: 1 / -1;
+    }
+  }
+  @container (max-width: 480px) {
+    .cs-inner {
+      width: calc(100% - 32px);
+    }
+  }
+  @container (max-width: 360px) {
+    .cs-form {
+      padding: 16px 12px;
+    }
+    .cs-form__title {
+      font-size: 1.25rem;
+    }
+    .cs-chip span {
+      padding: 0 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cs-spinner {
+      animation-duration: 2s;
+    }
+  }
+}
+
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
