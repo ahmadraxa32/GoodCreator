@@ -42,7 +42,7 @@
   width: 100%;
   container-type: inline-size;
   overflow-x: clip;
-  padding: clamp(36px, 6vw, 64px) 0;
+  padding: clamp(1px, 2vw, 30px) 0;
   background: var(--cs-surface);
   color: var(--cs-text);
   font-family: var(--cs-font-body);
@@ -160,10 +160,12 @@
   .cs-details {
     display: grid;
     gap: 12px;
-    margin-top: 26px;
+    margin-top: 0px;
   }
   .cs-box {
     padding: 16px 18px;
+    margin-top: 20px;
+    margin-bottom: 10px;
     border-left: 3px solid var(--cs-accent);
     border-radius: 0 12px 12px 0;
     background: var(--cs-box);

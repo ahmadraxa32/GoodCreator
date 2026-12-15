@@ -1,5 +1,12 @@
 import { useState, useEffect, useRef, useId } from "react";
 import "./Shopify.scss";
+import PhoneInputModule from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
+const PhoneInput =
+  typeof PhoneInputModule === "function"
+    ? PhoneInputModule
+    : PhoneInputModule?.default;
+
 /* ---------- helpers ---------- */
 const GBP = (n) => "£" + n.toFixed(2);
 const WA = "https://wa.me/447354473871";
@@ -54,6 +61,57 @@ const Ic = ({ n, s = 20, w = 2.2 }) => (
     <path d={ICON[n]} />
   </svg>
 );
+const shopifyContactFields = [
+  {
+    name: "fullName",
+    label: "Full Name",
+    type: "text",
+    placeholder: "Enter your full name",
+    required: true,
+  },
+  {
+    name: "email",
+    label: "Business Email",
+    type: "email",
+    placeholder: "you@company.com",
+    required: true,
+  },
+  {
+    name: "phone",
+    label: "Phone Number",
+    type: "phone",
+    placeholder: "Enter your phone number",
+    country: "pk",
+    preferredCountries: ["pk", "ae", "sa", "gb", "us"],
+    required: true,
+  },
+  {
+    name: "service",
+    label: "Service Required",
+    type: "select",
+    placeholder: "Select a Shopify service",
+    options: [
+      "Shopify Store Development",
+      "Shopify Theme Customization",
+      "Shopify App Development",
+      "Shopify Migration",
+      "Shopify Maintenance",
+      "Shopify SEO",
+      "Other",
+    ],
+    required: true,
+  },
+  {
+    name: "message",
+    label: "Tell us about your project",
+    type: "textarea",
+    placeholder: "Describe your Shopify project...",
+    required: true,
+    fullWidth: true,
+    rows: 4,
+    minLength: 10,
+  },
+];
 
 const BagArt = () => {
   const id = useId().replace(/:/g, "");
@@ -2150,108 +2208,120 @@ const check = (v) => {
     e.msg = "Please describe your requirements (10+ characters).";
   return e;
 };
+const NEEDS = [
+  "New Shopify store",
+  "Theme customization",
+  "Shopify app development",
+  "Migration to Shopify",
+  "Shopify Plus",
+  "Maintenance & support",
+  "Other",
+];
+const BLANK = { name: "", email: "", service: "", phone: "", message: "", agree: false };
+
+const validateQuote = (v) => {
+  const e = {};
+  if (v.name.trim().length < 2) e.name = "Enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) e.email = "Enter a valid email.";
+  if (!v.service) e.service = "Choose a requirement.";
+  if (v.phone.replace(/\D/g, "").length < 8) e.phone = "Enter your full phone number.";
+  if (v.message.trim().length < 10) e.message = "Add at least 10 characters.";
+  if (!v.agree) e.agree = "Please accept the privacy policy.";
+  return e;
+};
+
+const QField = ({ id, label, error, full, children }) => (
+  <div className={`sq-field${full ? " sq-full" : ""}${error ? " bad" : ""}`}>
+    <label htmlFor={id}>
+      {label} <span aria-hidden="true">*</span>
+    </label>
+    {children}
+    {error && <small role="alert">{error}</small>}
+  </div>
+);
+
 const QuoteForm = ({ onSubmit }) => {
-  const [v, setV] = useState({
-    name: "",
-    website: "",
-    email: "",
-    code: "+44",
-    phone: "",
-    start: "",
-    msg: "",
-  });
-  const [err, setErr] = useState({});
-  const [sent, setSent] = useState(false);
-  const set = (k) => (e) => {
-    const nv = { ...v, [k]: e.target.value };
-    setV(nv);
-    if (err[k]) setErr({ ...err, [k]: check(nv)[k] });
+  const [v, setV] = useState(BLANK);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const set = (key, value) => {
+    setV((s) => ({ ...s, [key]: value }));
+    setErrors((s) => ({ ...s, [key]: undefined }));
   };
-  const blur = (k) => () => setErr((s) => ({ ...s, [k]: check(v)[k] }));
-  const submit = (e) => {
+  const field = (key) => ({
+    id: `sq-${key}`,
+    value: v[key],
+    "aria-invalid": !!errors[key],
+    onChange: (e) => set(key, e.target.value),
+  });
+
+  const submit = async (e) => {
     e.preventDefault();
-    const er = check(v);
-    setErr(er);
-    if (Object.keys(er).length) return;
-    onSubmit?.({ ...v, phone: v.code + v.phone });
-    setSent(true);
+    setStatus("");
+    const found = validateQuote(v);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    if (!onSubmit) {
+      setStatus("Preview mode: your details are valid, but nothing was sent.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await onSubmit(v);
+      setV(BLANK);
+      setStatus("Thank you! Your enquiry has been received.");
+    } catch {
+      setStatus("Not sent. Please try again.");
+    }
+    setBusy(false);
   };
-  if (sent)
-    return (
-      <div className="sent" role="status">
-        <Ic n="check" s={40} w={3} />
-        <h3>
-          {onSubmit
-            ? "Thanks, your request has been sent."
-            : "Form validated successfully."}
-        </h3>
-        {!onSubmit && (
-          <p>
-            This is a demo submission: nothing was sent to a server. Pass an{" "}
-            <code>onSubmit</code> prop to connect your API.
-          </p>
-        )}
-        <button
-          type="button"
-          className="btn btn--ghost-d"
-          onClick={() => setSent(false)}
-        >
-          Send another
-        </button>
-      </div>
-    );
-  const A = (k) => ({
-    id: k,
-    value: v[k],
-    onChange: set(k),
-    onBlur: blur(k),
-    "aria-invalid": !!err[k],
-    "aria-describedby": err[k] ? `${k}-e` : undefined,
-  });
+
   return (
-    <form className="qform" onSubmit={submit} noValidate>
-      <Field id="name" label="Name" err={err.name}>
-        <input {...A("name")} autoComplete="name" />
-      </Field>
-      <Field id="website" label="Website" err={err.website}>
-        <input {...A("website")} placeholder="example.com" autoComplete="url" />
-      </Field>
-      <Field id="email" label="Email" err={err.email}>
-        <input {...A("email")} type="email" autoComplete="email" />
-      </Field>
-      <Field id="phone" label="Phone" err={err.phone}>
-        <div className="ph">
-          <select
-            aria-label="Country code"
-            value={v.code}
-            onChange={set("code")}
-          >
-            {CODES.map((c) => (
-              <option key={c}>{c}</option>
+    <form className="sq" id="quote" noValidate onSubmit={submit}>
+      <h3>Book a free Consultation</h3>
+      <p className="sq-hint">Fields marked * are required.</p>
+      <div className="sq-grid">
+        <QField id="sq-name" label="Name" error={errors.name}>
+          <input {...field("name")} placeholder="Name" autoComplete="name" />
+        </QField>
+        <QField id="sq-email" label="Email" error={errors.email}>
+          <input {...field("email")} type="email" placeholder="Email" autoComplete="email" />
+        </QField>
+        <QField id="sq-service" label="Select Requirement" error={errors.service}>
+          <select {...field("service")}>
+            <option value="">Select an option</option>
+            {NEEDS.map((n) => (
+              <option key={n}>{n}</option>
             ))}
           </select>
-          <input
-            {...A("phone")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel-national"
+        </QField>
+        <QField id="sq-phone" label="Phone number" error={errors.phone}>
+          <PhoneInput
+            country="pk"
+            preferredCountries={["pk", "ae", "sa", "gb", "us"]}
+            value={v.phone}
+            onChange={(value) => set("phone", value)}
+            inputProps={{ id: "sq-phone", name: "phone" }}
           />
-        </div>
-      </Field>
-      <Field id="start" label="Best start date" err={err.start}>
-        <select {...A("start")}>
-          <option value="">Select…</option>
-          {START.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </Field>
-      <Field id="msg" label="Project requirements" err={err.msg}>
-        <textarea rows="4" {...A("msg")} />
-      </Field>
-      <button type="submit" className="btn btn--amber btn--block">
-        Get an Estimate
+        </QField>
+        <QField id="sq-message" label="Describe your project need" error={errors.message} full>
+          <textarea {...field("message")} rows={3} placeholder="Tell us about your Shopify store" />
+        </QField>
+      </div>
+      <label className="sq-agree">
+        <input type="checkbox" checked={v.agree} onChange={(e) => set("agree", e.target.checked)} />
+        <span>
+          By submitting this form, you agree to our privacy policy.{" "}
+          <a href="/privacy-policy">Read the privacy policy</a>.
+        </span>
+      </label>
+      {errors.agree && <small className="sq-err" role="alert">{errors.agree}</small>}
+      <button type="submit" className="sq-btn" disabled={busy}>
+        {busy ? "Sending…" : "Get in Touch"}
       </button>
+      {status && <p className="sq-status" role="status">{status}</p>}
     </form>
   );
 };
@@ -2621,7 +2691,7 @@ export default function Shopify({ onSubmit }) {
           <div className="cta-f" id="quote">
             <h3>Request a quote</h3>
             <p>It's fast, easy &amp; free.</p>
-            <QuoteForm />
+            <QuoteForm onSubmit={onSubmit} />
           </div>
         </div>
       </section>

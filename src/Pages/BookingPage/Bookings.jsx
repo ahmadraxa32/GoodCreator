@@ -1,397 +1,249 @@
-
 import React, { useEffect, useRef } from "react";
 import "./Bookings.scss";
+
+
+// Frontend-only demo data. Nothing here talks to a backend.
+// [selector, seconds, one message list per matched element]
+const FEEDS = [
+  [".inline-list li", 4, [
+    ["12 active", "Court hire edited"], ["8 on shift", "1 on break"], ["5 of 6 free", "Room 2 in use"],
+    ["Breaks synced", "Holiday added"], ["24 today", "1 moved"], ["3 online now", "1 at the desk"],
+    ["46 sent", "1 sending"], ["9 queued", "2 replies"], ["£18 paid", "£6 refunded"],
+    ["Rota updated", "Shift swapped"], ["Next: Mon 08:00", "Report ready"], ["Email sent", "WhatsApp read"]]],
+  [".chip-item", 5, [["14 today", "15 today"], ["22 today", "23 today"], ["31 today", "32 today"],
+    ["9 today", "10 today"], ["6 out", "7 out"], ["2 tonight", "3 tonight"], ["11 today", "12 today"]]],
+  [".ind__head", 4, [["Clinic: check-up booked", "Salon: colour confirmed", "Gym: class filled"]]],
+  [".feature-item", 3.5, [
+    ["Clash refused: Court 2, 13:30", "Booking moved to 15:00"],
+    ["Visitor choosing a time", "Customer rescheduled online"],
+    ["Dr Lee: with patient", "Room 1: ready"],
+    ["Deposit £4.32 received", "Refund £18.00 sent"],
+    ["Reminder delivered", "Confirmation opened"],
+    ["Yoga: 9 of 12 places", "Yoga: 10 of 12 places"],
+    ["New WhatsApp from Ada", "Intake form signed"],
+    ["Revenue report refreshed", "Retention report refreshed"],
+    ["North branch: 7 bookings", "Riverside: 11 bookings"],
+    ["Brand colours applied", "book.yourcompany.com online"]]],
+  [".step-item", 4, [["Adding services…", "6 services saved"], ["Setting hours…", "Rules saved"], ["Link shared", "First booking in"]]],
+  [".timeline-item", 4.5, [["Sent to Ada", "Sent to Sam"], ["Scheduled: 4", "Delivered: 4"], ["2 replies", "5-star reply"], ["Processing…", "Paid"]]],
+  [".growth-item", 4, [
+    ["North 7 · Riverside 11", "North 8 · Riverside 12"], ["Applying logo…", "Brand live"], ["Bookings, last 7 days"],
+    ["Pack sold: 10 credits", "Membership renewed"], ["Weekly yoga: 8 dates", "Tue 10:00 repeats"], ["3 may be drifting", "1 won back"]]],
+  [".plan", 3, [["32 of 50 bookings used", "33 of 50 bookings used"], ["7 of 10 staff on shift", "WhatsApp reminder sent"], ["Webhook: booking.created", "SSO sign-in: staff"]]],
+  [".final .wrap", 3.5, [["Ada booked Court 2", "Sam paid a deposit", "Priya joined a class"]]],
+];
+
+const PEOPLE = [["Ada O.", "Court 2"], ["Sam K.", "Check-up"], ["Priya S.", "Yoga"], ["Leo M.", "Massage"]];
+const STATUS = ["Pending", "Confirmed", "Checked in", "Completed"];
+
+function useLiveDemo(rootRef) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+
+    const all = (s) => [...root.querySelectorAll(s)];
+    const one = (s) => root.querySelector(s);
+    const added = [];
+    const originals = new Map();
+    const jobs = [];
+
+    const add = (parent, tag, cls, html = "") => {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.innerHTML = html; // static strings from this file only
+      parent.appendChild(el);
+      added.push(el);
+      return el;
+    };
+    const keep = (el) => {
+      if (el && !originals.has(el)) originals.set(el, [el.innerHTML, el.className]);
+    };
+    const set = (el, text) => {
+      if (!el) return;
+      keep(el);
+      el.textContent = text;
+    };
+    const job = (el, seconds, fn, delay = 0) => {
+      if (el) jobs.push({ el, every: Math.round(seconds * 2), wait: delay * 2, n: 0, fn });
+    };
+
+    // A status line in every content block
+    FEEDS.forEach(([selector, seconds, lists]) => {
+      all(selector).forEach((el, i) => {
+        const list = lists[i % lists.length];
+        const out = add(el, "output", "live-tag");
+        out.setAttribute("aria-live", "off");
+        out.textContent = list[0];
+        job(el, seconds + (i % 4) * 0.5, (n) => {
+          out.textContent = list[n % list.length];
+          out.style.setProperty("--p", `${35 + ((n * 17 + i * 11) % 65)}%`);
+          out.classList.toggle("flip");
+        });
+      });
+    });
+
+    // Highlight that walks through each group
+    [[".chips", ".chip-item"], [".feats", ".feature-item"], [".steps", ".step-item"],
+      [".timeline", ".timeline-item"], [".plans", ".plan"], [".ticks", "li"]].forEach(([p, c]) => {
+      const parent = one(p);
+      if (!parent) return;
+      const kids = [...parent.querySelectorAll(c)];
+      job(parent, 3, (n) => kids.forEach((k, i) => k.classList.toggle("is-live", i === n % kids.length)));
+    });
+
+    // Hero calendar
+    const slots = all(".hero .slot-item");
+    const days = all(".hero .day-item");
+    [...slots, ...days].forEach(keep);
+    job(one(".ui--main"), 2.5, (n) => {
+      const s = (n + 2) % slots.length;
+      const d = (Math.floor(n / slots.length) + 2) % days.length;
+      slots.forEach((el, i) => {
+        el.classList.toggle("on", i === s);
+        el.classList.toggle("taken", i === (s + slots.length - 1) % slots.length);
+      });
+      days.forEach((el, i) => el.classList.toggle("on", i === d));
+      set(one(".cta-row small"), n % 2 ? `${slots[s].textContent} held for you` : "£18.00 paid · card");
+    }, 3);
+
+    // Revenue and reminder (start after the page's own intro animations)
+    job(one(".ui--stat"), 4, (n) => set(one(".stat-value"), `£${(2515 + (n % 20) * 18).toLocaleString("en-GB")}`), 4);
+    const notes = ["Court 2 is yours at 15:00 tomorrow, Ada.", "Sam, your check-up is confirmed.", "Priya, one yoga place just opened."];
+    job(one(".ui--note"), 5, (n) => set(one(".ui--note-message"), notes[n % notes.length]), 20);
+    const tags = ["Club membership · 20% off", "Membership renewed · Ada", "Recurring · Tuesdays 10:00"];
+    job(one(".ui--tag"), 4.5, (n) => set(one(".ui--tag"), tags[n % tags.length]), 5);
+
+    // Availability check
+    const checks = all(".schedule-check");
+    job(one(".ui--sched"), 2, (n) => {
+      checks.forEach((el, i) => el.classList.toggle("is-live", i === n % checks.length));
+      const booked = 3 + (Math.floor(n / checks.length) % 3);
+      set(checks[3]?.querySelector("i"), `${booked} patients`);
+      set(checks[5]?.querySelector("i"), `${9 - booked} times`);
+    });
+
+    // Appointment board fills the empty space beside the Growth list
+    const growthHead = one(".growth > div");
+    if (growthHead) {
+      const board = add(growthHead, "div", "live-board", "<b>Today’s appointments (demo)</b>");
+      const rows = PEOPLE.map(([name, what]) =>
+        add(board, "p", "live-row", `<span>${name} · ${what}</span><i></i>`));
+      const paint = (n) => rows.forEach((row, i) => {
+        const k = (n + i) % STATUS.length;
+        row.dataset.state = k;
+        row.lastChild.textContent = STATUS[k];
+      });
+      paint(0);
+      job(board, 3, paint);
+    }
+
+    // Analytics bars
+    const analytics = all(".growth-item")[2];
+    if (analytics) {
+      const chart = add(analytics, "div", "live-bars", "<i></i>".repeat(7));
+      const paint = (n) => [...chart.children].forEach((bar, i) => {
+        bar.style.height = `${25 + ((i * 29 + n * 13) % 75)}%`;
+      });
+      paint(0);
+      job(chart, 2.5, paint);
+    }
+
+    const copy = one(".hero__copy");
+    if (copy) add(copy, "p", "live-note", "Live activity on this page is demo data.");
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const visible = new Set();
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => entries.forEach((e) =>
+          e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)))
+      : null;
+    jobs.forEach((j) => (observer ? observer.observe(j.el) : visible.add(j.el)));
+
+    // One shared clock; off-screen blocks and hidden tabs are skipped
+    let tick = 0;
+    const timer = reduced ? null : setInterval(() => {
+      if (document.hidden) return;
+      tick += 1;
+      jobs.forEach((j) => {
+        if (tick > j.wait && tick % j.every === 0 && visible.has(j.el)) j.fn(++j.n);
+      });
+    }, 500);
+
+    return () => {
+      clearInterval(timer);
+      observer?.disconnect();
+      added.forEach((el) => el.remove());
+      originals.forEach(([html, cls], el) => {
+        el.innerHTML = html;
+        el.className = cls;
+      });
+      all(".is-live").forEach((el) => el.classList.remove("is-live"));
+    };
+  }, [rootRef]);
+}
+
+const SIGNUP = "https://bookings.Wellcreator.com/signup";
+
+const SETUP = [["Services", "and booking types"], ["Staff", "and their hours"], ["Rooms", "and equipment"], ["Availability", "with breaks and time off"], ["Appointments", "on a team calendar"], ["Customer bookings", "online or at the desk"]];
+const AUTO = [["Confirmations", "sent at once"], ["Follow-ups", "after the visit"], ["Payments", "and refunds handled"], ["Staff scheduling", "with self-service"], ["Reporting", "sent on a schedule (Pro)"], ["Reminders", "by email, SMS and WhatsApp"]];
+const CHECKS = [["Opening hours", "9 to 5"], ["Dr Lee", "lunch at 12"], ["Room 1", "free all day"], ["Already booked", "3 patients"], ["Your rules", "15 min between"], ["Free to book", "6 times"]];
+const INDUSTRIES = [["+", "Healthcare & clinics"], ["✦", "Beauty & wellness"], ["●", "Fitness & sport"], ["▲", "Education & training"], ["◆", "Rentals & equipment hire"], ["■", "Events & venues"], ["★", "Professional services"]];
+const FEATURES = [
+  ["Smart Booking Management", "Services inherit rules from their booking type. Drag bookings on the team calendar; clashes are refused.", "Free"],
+  ["Online Booking Pages", "In your colours, with your prices and free times. Customers can change or cancel their own bookings.", "Free"],
+  ["Staff & Resource Scheduling", "People, rooms, equipment and vehicles, with working hours, breaks and holidays.", "Free"],
+  ["Online Payments & Deposits", "Full payment, deposits or pay on the day by card (Stripe) or PayPal. Refund in a click or by policy.", "Free"],
+  ["Reminders & Notifications", "Email confirmations and reminders; SMS and WhatsApp on Pro.", "Free · Pro"],
+  ["Classes & Memberships", "Class timetables and recurring bookings on Free; memberships, packages and credit packs on Pro.", "Free · Pro"],
+  ["Customer Management", "Customer accounts, a two-way inbox for email, text and WhatsApp, and intake forms with signatures.", "Pro"],
+  ["Reports & Analytics", "Fifteen reports from revenue to retention, filterable by service, location or person.", "Free"],
+  ["Multi-location", "Branches with their own staff and rooms; staff can work at more than one.", "Pro"],
+  ["White-label & Custom Domain", "Your logo, colours and wording, then your own address like book.yourcompany.com.", "Pro · Business"],
+];
+const STEPS = [["Set up your business and services", "Pick a starting point, then add services, prices and hours."], ["Configure schedules, staff and rules", "Lengths, gaps, notice, deposits and cancellation terms."], ["Share your page and take bookings", "Send your link and let it run."]];
+const TIMELINE = [["Straight away", "You're booked"], ["The day before", "See you at 15:00"], ["2 hours after", "How did it go?"], ["Payment", "£4.32 deposit paid · £10.08 on the day"]];
+const GROWTH = [["Multiple locations", "Grow from one site to many."], ["Custom branding", "Your name on the door."], ["Analytics", "See what's working, by service."], ["Memberships & packages", "Sell memberships, packages and class credits."], ["Recurring bookings", "Weekly classes and regular appointments in one go."], ["Retention", "Customer insights show who may be drifting away."]];
+const PLANS = [
+  { name: "Free", price: "£0", per: " for ever", cta: "Start free", items: ["2 bookable staff", "1 location", "50 bookings a month", "Online booking page"] },
+  { name: "Pro", price: "£9.99", per: " / month", cta: "Try Pro free for 14 days", hot: true, items: ["10 bookable staff", "3 locations", "Unlimited bookings", "Text & WhatsApp messages", "Memberships & packages"] },
+  { name: "Business", price: "£24.99", per: " / month", cta: "Get started", items: ["Unlimited staff & locations", "Your own domain", "API & webhooks", "Single sign-on"] },
+];
+
+const List = ({ items }) => (
+  <ul className="inline-list">{items.map(([b, t]) => <li key={b}><b>{b}</b> {t}</li>)}</ul>
+);
+
 const Bookings = () => {
   const bookingsRef = useRef(null);
+  useLiveDemo(bookingsRef);
 
+  // Revenue count-up on load
   useEffect(() => {
-    const bookings = bookingsRef.current;
-    if (!bookings) return;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reducedMotion || !("IntersectionObserver" in window)) return;
-
-    const $ = (selector, context = bookings) =>
-      [...context.querySelectorAll(selector)];
-
-    const timers = new Set();
-    const timeout = (fn, delay) => {
-      const id = setTimeout(() => {
-        timers.delete(id);
-        fn();
-      }, delay);
-      timers.add(id);
-      return id;
+    const stat = bookingsRef.current?.querySelector(".stat-value");
+    if (!stat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let frame;
+    const start = performance.now();
+    const step = (time) => {
+      const p = Math.min(1, Math.max(0, (time - start) / 1400));
+      stat.textContent = "£" + Math.round(2515 * (1 - (1 - p) ** 3)).toLocaleString("en-GB");
+      if (p < 1) frame = requestAnimationFrame(step);
     };
-
-    let alive = true;
-    let animationFrame;
-
-    const raf2 = (fn) =>
-      requestAnimationFrame(() => requestAnimationFrame(fn));
-
-    const show = (el) => {
-      if (!alive || !el) return;
-      el.classList.add("in");
-
-      timeout(() => {
-        if (!alive) return;
-        if (el.classList.contains("rv")) {
-          el.classList.remove("rv", "in");
-        } else {
-          el.classList.add("done");
-        }
-      }, 4200);
-    };
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!(entry.isIntersecting || entry.boundingClientRect.top < 0))
-            return;
-
-          io.unobserve(entry.target);
-          (entry.target._kids || [entry.target]).forEach(show);
-        });
-      },
-      { threshold: 0.01, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    const single = (selector) => {
-      $(selector).forEach((el) => {
-        el.classList.add("rv");
-        io.observe(el);
-      });
-    };
-
-    const group = (parent, child, cls = "rv") => {
-      $(parent).forEach((p) => {
-        const children = $(child, p);
-
-        children.forEach((el, index) => {
-          if (cls) el.classList.add(cls);
-          el.style.setProperty("--i", index);
-        });
-
-        p._kids = [p, ...(cls ? children : [])];
-        io.observe(p);
-      });
-    };
-
-    // Headings
-    $(".section-heading").forEach((el) => io.observe(el));
-
-    // Animated groups
-    group(".chips", ".chip-item");
-    group(".feats", ".feature-item");
-    group(".growth-list", ".growth-item");
-    group(".plans", ".plan");
-    group(".steps", ".step-item", "");
-    group(".timeline", ".timeline-item", "");
-    group(".ui--sched", ".schedule-check", "");
-
-    // Individual animations
-    single(".band .split .muted");
-    single(".ind__head .muted");
-    single(".ind > .small");
-    single(".steps-sec .eyebrow");
-    single(".growth .eyebrow");
-    single(".band .eyebrow");
-    single(".ind .eyebrow");
-    single(".band--dark .eyebrow");
-    single(".final-description");
-    single(".final .btn");
-
-    $(".band--dark, .final").forEach((el) => io.observe(el));
-
-    // Hero animation
-    const h1 = $(".hero-title")[0];
-    const main = $(".hero .ui--main")[0];
-
-    [
-      [".hero .eyebrow", 0],
-      [".hero .lead", 5],
-      [".hero .actions", 6],
-      [".hero .ticks", 7],
-    ].forEach(([selector, index]) => {
-      const el = $(selector)[0];
-      if (!el) return;
-
-      el.classList.add("rv");
-      el.style.setProperty("--i", index);
-      raf2(() => show(el));
-    });
-
-    $(".hero .ui--main .days .day-item, .hero .ui--main .slots .slot-item")
-      .forEach((el, index) => {
-        el.style.setProperty("--i", index);
-      });
-
-    $(".hero .fl").forEach((el, index) => {
-      el.style.setProperty("--i", index);
-    });
-
-    raf2(() => {
-      if (!alive) return;
-      h1?.classList.add("in");
-      show(main);
-      $(".hero .fl").forEach(show);
-    });
-
-    // Revenue count-up animation
-    const stat = $(".ui--stat .stat-value")[0];
-
-    if (stat) {
-      const target = 2515;
-      const start = performance.now() + 1300;
-
-      stat.textContent = "£0";
-
-      const step = (time) => {
-        if (!alive) return;
-
-        const progress = Math.min(
-          1,
-          Math.max(0, (time - start) / 1400)
-        );
-
-        const value = Math.round(
-          target * (1 - Math.pow(1 - progress, 3))
-        );
-
-        stat.textContent = "£" + value.toLocaleString("en-GB");
-
-        if (progress < 1) {
-          animationFrame = requestAnimationFrame(step);
-        }
-      };
-
-      animationFrame = requestAnimationFrame(step);
-    }
-
-    // Reminder message rotation
-    const note = $(".ui--note")[0];
-
-    if (note) {
-      const small = note.querySelector(".note-label");
-      const body = note.querySelector(".ui--note-message");
-
-      const messages = [
-        [small.textContent, body.textContent.trim()],
-        [
-          "Confirmation · straight away",
-          "You're booked: Court hire, Wed 7, 13:30.",
-        ],
-        ["Follow-up · 2 hours after", "How did it go?"],
-      ];
-
-      let index = 0;
-
-      const next = () => {
-        if (!alive) return;
-
-        note.classList.add("swap");
-
-        timeout(() => {
-          index = (index + 1) % messages.length;
-
-          small.textContent = messages[index][0];
-          body.textContent = " " + messages[index][1];
-
-          note.classList.remove("swap");
-
-          if (index !== 0) {
-            timeout(next, 4200);
-          }
-        }, 450);
-      };
-
-      timeout(next, 5200);
-    }
-
-    // 3D tilt effect
-    const handlePointerMove = (e) => {
-      if (!main) return;
-
-      const rect = main.getBoundingClientRect();
-
-      main.style.setProperty(
-        "--ry",
-        (
-          ((e.clientX - rect.left) / rect.width - 0.5) * 7
-        ).toFixed(2) + "deg"
-      );
-
-      main.style.setProperty(
-        "--rx",
-        (
-          -((e.clientY - rect.top) / rect.height - 0.5) * 5
-        ).toFixed(2) + "deg"
-      );
-    };
-
-    const handlePointerLeave = () => {
-      if (!main) return;
-      main.style.setProperty("--ry", "0deg");
-      main.style.setProperty("--rx", "0deg");
-    };
-
-    const hover = window.matchMedia("(hover: hover)").matches;
-
-    if (main && hover) {
-      main.addEventListener("pointermove", handlePointerMove);
-      main.addEventListener("pointerleave", handlePointerLeave);
-    }
-
-    // Parallax animation
-    const parallaxItems = [
-      [".ui--note", 0.09, ".hero__ui"],
-      [".ui--stat", -0.07, ".hero__ui"],
-      [".ui--tag", 0.05, ".hero__ui"],
-      [".final", 0.1, null],
-    ].flatMap(([selector, speed, parent]) =>
-      $(selector).map((el) => ({
-        el,
-        speed,
-        ref: parent ? el.closest(parent) : el,
-        visible: false,
-      }))
-    );
-
-    const pio = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          parallaxItems.forEach((item) => {
-            if (item.ref === entry.target) {
-              item.visible = entry.isIntersecting;
-            }
-          });
-        });
-      },
-      { rootMargin: "120px" }
-    );
-
-    [...new Set(parallaxItems.map((item) => item.ref))]
-      .filter(Boolean)
-      .forEach((el) => pio.observe(el));
-
-    let ticking = false;
-
-    const updateParallax = () => {
-      ticking = false;
-
-      parallaxItems.forEach((item) => {
-        if (!item.visible) return;
-
-        const rect = item.ref.getBoundingClientRect();
-
-        const offset =
-          (
-            (rect.top + rect.height / 2 - window.innerHeight / 2) *
-            item.speed
-          ).toFixed(1) + "px";
-
-        item.el.style.setProperty(
-          item.el.classList.contains("fl")
-            ? "--parallax-y"
-            : "--py",
-          offset
-        );
-      });
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateParallax);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    updateParallax();
-
-    // Background color changes between sections
-    const backgrounds = {
-      ".hero": "",
-      ".ind": "#f2f3fb",
-      ".steps-sec": "#fbf6f8",
-      ".growth": "#f4f5fb",
-    };
-
-    const bio = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            bookings.style.setProperty(
-              "--bgc",
-              entry.target._bg || "var(--bg)"
-            );
-          }
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px" }
-    );
-
-    Object.entries(backgrounds).forEach(([selector, color]) => {
-      $(selector).forEach((el) => {
-        el._bg = color;
-        bio.observe(el);
-      });
-    });
-
-    // Cleanup
-    return () => {
-      alive = false;
-
-      io.disconnect();
-      pio.disconnect();
-      bio.disconnect();
-
-      window.removeEventListener("scroll", handleScroll);
-
-      if (main && hover) {
-        main.removeEventListener("pointermove", handlePointerMove);
-        main.removeEventListener("pointerleave", handlePointerLeave);
-      }
-
-      cancelAnimationFrame(animationFrame);
-
-      timers.forEach(clearTimeout);
-      timers.clear();
-
-      
-    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (
     <div className="bookings-page" ref={bookingsRef}>
       <main>
-
-        {/* 1. Hero */}
         <section className="hero wrap">
           <div className="hero__copy">
             <p className="eyebrow">Wellcreator BOOKINGS</p>
-            <h1 className="hero-title">
-              Bookings that <span>run themselves.</span>
-            </h1>
-            <p className="lead">
-              Customers book and pay online, day or night. Reminders,
-              follow-ups, memberships and reports take care of themselves.
-              Set up your services, staff and rooms once.
-            </p>
-
+            <h1 className="hero-title">Bookings that <span>run themselves.</span></h1>
+            <p className="lead">Customers book and pay online, day or night. Reminders, follow-ups, memberships and reports take care of themselves. Set up your services, staff and rooms once.</p>
             <div className="actions">
-              <a className="btn btn--primary" href="https://bookings.Wellcreator.com/signup">
-                Get Started
-              </a>
-              <a className="btn btn--ghost" href="#features">
-                Explore Features
-              </a>
+              <a className="btn btn--primary" href={SIGNUP}>Get Started</a>
+              <a className="btn btn--ghost" href="#features">Explore Features</a>
             </div>
-
             <ul className="ticks">
               <li>Book and pay online</li>
               <li>Email, SMS and WhatsApp reminders</li>
@@ -401,412 +253,121 @@ const Bookings = () => {
 
           <div className="hero__ui" aria-label="Sample booking interface">
             <div className="ui ui--main">
-              <div className="ui__bar">
-                <span className="dots">
-                  <i></i><i></i><i></i>
-                </span>
-                <b>Baseline Tennis Club</b>
-                <em>Book online</em>
-              </div>
-
-              <div className="ui__row">
-                <span>Court hire · 60 min · Court 2</span>
-                <b>£18</b>
-              </div>
-
+              <div className="ui__bar"><span className="dots"><i></i><i></i><i></i></span><b>Baseline Tennis Club</b><em>Book online</em></div>
+              <div className="ui__row"><span>Court hire · 60 min · Court 2</span><b>£18</b></div>
               <div className="days">
-                <span className="day-item">Mon<b>5</b></span>
-                <span className="day-item">Tue<b>6</b></span>
-                <span className="day-item on">Wed<b>7</b></span>
-                <span className="day-item">Thu<b>8</b></span>
+                {["Mon", "Tue", "Wed", "Thu"].map((d, i) => <span key={d} className={`day-item${i === 2 ? " on" : ""}`}>{d}<b>{i + 5}</b></span>)}
               </div>
-
               <div className="slots">
-                <i className="slot-item">09:30</i>
-                <i className="slot-item">11:00</i>
-                <i className="slot-item on">13:30</i>
-                <i className="slot-item">15:00</i>
-                <i className="slot-item">16:30</i>
-                <i className="slot-item">17:15</i>
+                {["09:30", "11:00", "13:30", "15:00", "16:30", "17:15"].map((t, i) => <i key={t} className={`slot-item${i === 2 ? " on" : ""}`}>{t}</i>)}
               </div>
-
-              <div className="cta-row">
-                <span>Confirm booking</span>
-                <small>£18.00 paid · card</small>
-              </div>
+              <div className="cta-row"><span>Confirm booking</span><small>£18.00 paid · card</small></div>
             </div>
-
             <div className="ui ui--note fl">
               <small className="note-label">Reminder · WhatsApp</small>
               <span className="ui--note-message">Court 2 is yours at 15:00 tomorrow, Ada. Tap to move it.</span>
             </div>
-
-            <div className="ui ui--stat fl">
-              <small>This week</small>
-              <b className="stat-value">£2,515</b>
-              <em>+18%</em>
-            </div>
-
-            <div className="ui ui--tag fl">
-              Club membership · 20% off
-            </div>
-
+            <div className="ui ui--stat fl"><small>This week</small><b className="stat-value">£2,515</b><em>+18%</em></div>
+            <div className="ui ui--tag fl">Club membership · 20% off</div>
             <p className="sample">Sample interface</p>
           </div>
         </section>
 
-        {/* 2. Overview */}
         <section className="band">
           <div className="wrap split">
             <div>
               <p className="eyebrow">How it works</p>
               <h2 className="section-heading">Describe your business once. It works out the rest.</h2>
-              <p className="muted">
-                Every free time and every price is worked out live from your
-                set-up, so customers only see what is really available.
-              </p>
-
-              <ul className="inline-list">
-                <li><b>Services</b> and booking types</li>
-                <li><b>Staff</b> and their hours</li>
-                <li><b>Rooms</b> and equipment</li>
-                <li><b>Availability</b> with breaks and time off</li>
-                <li><b>Appointments</b> on a team calendar</li>
-                <li><b>Customer bookings</b> online or at the desk</li>
-              </ul>
+              <p className="muted">Every free time and every price is worked out live from your set-up, so customers only see what is really available.</p>
+              <List items={SETUP} />
             </div>
-
             <div className="ui ui--sched" aria-label="Sample availability check">
-              <div className="ui__bar">
-                <b>Check-up · 30 min · Dr Lee</b>
-                <em>Tue 6 Oct</em>
-              </div>
-
-              <div className="schedule-check"><span>Opening hours</span><i>9 to 5</i></div>
-              <div className="schedule-check"><span>Dr Lee</span><i>lunch at 12</i></div>
-              <div className="schedule-check"><span>Room 1</span><i>free all day</i></div>
-              <div className="schedule-check"><span>Already booked</span><i>3 patients</i></div>
-              <div className="schedule-check"><span>Your rules</span><i>15 min between</i></div>
-              <div className="schedule-check chk--ok"><span>Free to book</span><i>6 times</i></div>
-
-              <small className="muted">
-                Checked again as it's booked, so two people can never take
-                the same slot.
-              </small>
+              <div className="ui__bar"><b>Check-up · 30 min · Dr Lee</b><em>Tue 6 Oct</em></div>
+              {CHECKS.map(([a, b], i) => <div key={a} className={`schedule-check${i === 5 ? " chk--ok" : ""}`}><span>{a}</span><i>{b}</i></div>)}
+              <small className="muted">Checked again as it's booked, so two people can never take the same slot.</small>
             </div>
           </div>
         </section>
 
-        {/* 3. Industries */}
         <section className="wrap ind">
           <div className="ind__head">
             <p className="eyebrow">Industries</p>
             <h2 className="section-heading">If it can be booked, it fits.</h2>
-            <p className="muted">
-              Ready-made set-ups for 174 kinds of business.
-            </p>
+            <p className="muted">Ready-made set-ups for 174 kinds of business.</p>
           </div>
-
           <ul className="chips">
-            <li className="chip-item"><span className="ico">+</span>Healthcare &amp; clinics</li>
-            <li className="chip-item"><span className="ico">✦</span>Beauty &amp; wellness</li>
-            <li className="chip-item"><span className="ico">●</span>Fitness &amp; sport</li>
-            <li className="chip-item"><span className="ico">▲</span>Education &amp; training</li>
-            <li className="chip-item"><span className="ico">◆</span>Rentals &amp; equipment hire</li>
-            <li className="chip-item"><span className="ico">■</span>Events &amp; venues</li>
-            <li className="chip-item"><span className="ico">★</span>Professional services</li>
+            {INDUSTRIES.map(([icon, name]) => <li key={name} className="chip-item"><span className="ico">{icon}</span>{name}</li>)}
           </ul>
-
-          <p className="muted small">
-            Also pets, food &amp; drink, home &amp; car repairs, tech &amp; IT,
-            public &amp; community and more.
-          </p>
+          <p className="muted small">Also pets, food & drink, home & car repairs, tech & IT, public & community and more.</p>
         </section>
 
-        {/* 4. Features */}
         <section className="band band--dark" id="features">
           <div className="wrap">
             <p className="eyebrow">Features</p>
             <h2 className="section-heading">Everything around the booking, handled.</h2>
-
             <ol className="feats">
-              <li className="feature-item">
-                <h3 className="booking-subheading">Smart Booking Management</h3>
-                <p>
-                  Services inherit rules from their booking type. Drag bookings
-                  on the team calendar; clashes are refused.
-                </p>
-                <em>Free</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Online Booking Pages</h3>
-                <p>
-                  In your colours, with your prices and free times. Customers
-                  can change or cancel their own bookings.
-                </p>
-                <em>Free</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Staff &amp; Resource Scheduling</h3>
-                <p>
-                  People, rooms, equipment and vehicles, with working hours,
-                  breaks and holidays.
-                </p>
-                <em>Free</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Online Payments &amp; Deposits</h3>
-                <p>
-                  Full payment, deposits or pay on the day by card (Stripe)
-                  or PayPal. Refund in a click or by policy.
-                </p>
-                <em>Free</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Reminders &amp; Notifications</h3>
-                <p>
-                  Email confirmations and reminders; SMS and WhatsApp on Pro.
-                </p>
-                <em>Free · Pro</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Classes &amp; Memberships</h3>
-                <p>
-                  Class timetables and recurring bookings on Free;
-                  memberships, packages and credit packs on Pro.
-                </p>
-                <em>Free · Pro</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Customer Management</h3>
-                <p>
-                  Customer accounts, a two-way inbox for email, text and
-                  WhatsApp, and intake forms with signatures.
-                </p>
-                <em>Pro</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Reports &amp; Analytics</h3>
-                <p>
-                  Fifteen reports from revenue to retention, filterable by
-                  service, location or person.
-                </p>
-                <em>Free</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">Multi-location</h3>
-                <p>
-                  Branches with their own staff and rooms; staff can work
-                  at more than one.
-                </p>
-                <em>Pro</em>
-              </li>
-
-              <li className="feature-item">
-                <h3 className="booking-subheading">White-label &amp; Custom Domain</h3>
-                <p>
-                  Your logo, colours and wording, then your own address
-                  like book.yourcompany.com.
-                </p>
-                <em>Pro · Business</em>
-              </li>
+              {FEATURES.map(([h, p, plan]) => <li key={h} className="feature-item"><h3 className="booking-subheading">{h}</h3><p>{p}</p><em>{plan}</em></li>)}
             </ol>
           </div>
         </section>
 
-        {/* 5. Steps */}
         <section className="wrap steps-sec">
           <p className="eyebrow">Get started</p>
           <h2 className="section-heading">Open for bookings in three steps.</h2>
-
           <ol className="steps">
-            <li className="step-item">
-              <span>1</span>
-              <h3 className="booking-subheading">Set up your business and services</h3>
-              <p>Pick a starting point, then add services, prices and hours.</p>
-            </li>
-
-            <li className="step-item">
-              <span>2</span>
-              <h3 className="booking-subheading">Configure schedules, staff and rules</h3>
-              <p>Lengths, gaps, notice, deposits and cancellation terms.</p>
-            </li>
-
-            <li className="step-item">
-              <span>3</span>
-              <h3 className="booking-subheading">Share your page and take bookings</h3>
-              <p>Send your link and let it run.</p>
-            </li>
+            {STEPS.map(([h, p], i) => <li key={h} className="step-item"><span>{i + 1}</span><h3 className="booking-subheading">{h}</h3><p>{p}</p></li>)}
           </ol>
         </section>
 
-        {/* 6. Automation */}
         <section className="band">
           <div className="wrap split split--rev">
             <div className="timeline" aria-label="Sample message timeline">
-              <div className="timeline-item">
-                <small>Straight away</small>
-                You're booked
-              </div>
-              <div className="timeline-item">
-                <small>The day before</small>
-                See you at 15:00
-              </div>
-              <div className="timeline-item">
-                <small>2 hours after</small>
-                How did it go?
-              </div>
-              <div className="timeline-item tl--pay">
-                <small>Payment</small>
-                £4.32 deposit paid · £10.08 on the day
-              </div>
+              {TIMELINE.map(([when, what], i) => <div key={when} className={`timeline-item${i === 3 ? " tl--pay" : ""}`}><small>{when}</small>{what}</div>)}
             </div>
-
             <div>
               <p className="eyebrow">Automation</p>
               <h2 className="section-heading">Less typing. Fewer no-shows.</h2>
-
-              <ul className="inline-list">
-                <li><b>Confirmations</b> sent at once</li>
-                <li><b>Follow-ups</b> after the visit</li>
-                <li><b>Payments</b> and refunds handled</li>
-                <li><b>Staff scheduling</b> with self-service</li>
-                <li><b>Reporting</b> sent on a schedule (Pro)</li>
-                <li><b>Reminders</b> by email, SMS and WhatsApp</li>
-              </ul>
+              <List items={AUTO} />
             </div>
           </div>
         </section>
 
-        {/* 7. Growth */}
         <section className="wrap growth">
           <div>
             <p className="eyebrow">Growth</p>
             <h2 className="section-heading">Fill every place. Keep customers coming back.</h2>
           </div>
-
           <dl className="growth-list">
-            <div className="growth-item">
-              <dt>Multiple locations</dt>
-              <dd>Grow from one site to many.</dd>
-            </div>
-
-            <div className="growth-item">
-              <dt>Custom branding</dt>
-              <dd>Your name on the door.</dd>
-            </div>
-
-            <div className="growth-item">
-              <dt>Analytics</dt>
-              <dd>See what's working, by service.</dd>
-            </div>
-
-            <div className="growth-item">
-              <dt>Memberships &amp; packages</dt>
-              <dd>Sell memberships, packages and class credits.</dd>
-            </div>
-
-            <div className="growth-item">
-              <dt>Recurring bookings</dt>
-              <dd>Weekly classes and regular appointments in one go.</dd>
-            </div>
-
-            <div className="growth-item">
-              <dt>Retention</dt>
-              <dd>Customer insights show who may be drifting away.</dd>
-            </div>
+            {GROWTH.map(([t, d]) => <div key={t} className="growth-item"><dt>{t}</dt><dd>{d}</dd></div>)}
           </dl>
         </section>
 
-        {/* 8. Pricing */}
         <section className="band" id="pricing">
           <div className="wrap">
             <p className="eyebrow">Pricing</p>
             <h2 className="section-heading">Start free. Grow when you're ready.</h2>
-
-            <p className="muted">
-              Every new company gets 14 days of Pro free, no card needed.
-              Every plan has unlimited customers and services.
-            </p>
-
+            <p className="muted">Every new company gets 14 days of Pro free, no card needed. Every plan has unlimited customers and services.</p>
             <div className="plans">
-              <article className="plan">
-                <h3 className="booking-subheading">Free</h3>
-                <p className="price">£0<small> for ever</small></p>
-
-                <ul>
-                  <li>2 bookable staff</li>
-                  <li>1 location</li>
-                  <li>50 bookings a month</li>
-                  <li>Online booking page</li>
-                </ul>
-
-                <a className="btn btn--ghost" href="https://bookings.Wellcreator.com/signup">
-                  Start free
-                </a>
-              </article>
-
-              <article className="plan plan--hot">
-                <span className="badge">Most popular</span>
-                <h3 className="booking-subheading">Pro</h3>
-                <p className="price">£9.99<small> / month</small></p>
-
-                <ul>
-                  <li>10 bookable staff</li>
-                  <li>3 locations</li>
-                  <li>Unlimited bookings</li>
-                  <li>Text &amp; WhatsApp messages</li>
-                  <li>Memberships &amp; packages</li>
-                </ul>
-
-                <a className="btn btn--primary" href="https://bookings.Wellcreator.com/signup">
-                  Try Pro free for 14 days
-                </a>
-              </article>
-
-              <article className="plan">
-                <h3 className="booking-subheading">Business</h3>
-                <p className="price">£24.99<small> / month</small></p>
-
-                <ul>
-                  <li>Unlimited staff &amp; locations</li>
-                  <li>Your own domain</li>
-                  <li>API &amp; webhooks</li>
-                  <li>Single sign-on</li>
-                </ul>
-
-                <a className="btn btn--ghost" href="https://bookings.Wellcreator.com/signup">
-                  Get started
-                </a>
-              </article>
+              {PLANS.map((plan) => (
+                <article key={plan.name} className={`plan${plan.hot ? " plan--hot" : ""}`}>
+                  {plan.hot && <span className="badge">Most popular</span>}
+                  <h3 className="booking-subheading">{plan.name}</h3>
+                  <p className="price">{plan.price}<small>{plan.per}</small></p>
+                  <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <a className={`btn ${plan.hot ? "btn--primary" : "btn--ghost"}`} href={SIGNUP}>{plan.cta}</a>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 9. Final CTA */}
         <section className="final">
           <div className="wrap">
-            <h2 className="section-heading final-title">
-              Your business runs better when bookings run themselves.
-            </h2>
-            <p className="final-description">
-              Pick a starting point, add your services and hours, and share
-              your link.
-            </p>
-            <a className="btn btn--light" href="https://bookings.Wellcreator.com/signup">
-              Get Started
-            </a>
+            <h2 className="section-heading final-title">Your business runs better when bookings run themselves.</h2>
+            <p className="final-description">Pick a starting point, add your services and hours, and share your link.</p>
+            <a className="btn btn--light" href={SIGNUP}>Get Started</a>
           </div>
         </section>
-
       </main>
     </div>
   );

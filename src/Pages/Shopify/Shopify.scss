@@ -613,7 +613,7 @@
   }
 
   .art--cap {
-    --art-scale: 0.90;
+    --art-scale: 0.9;
   }
 
   .art--backpack {
@@ -631,11 +631,7 @@
     padding: 8px;
     border-radius: 9px;
     overflow: hidden;
-    background: radial-gradient(
-      circle at 50% 35%,
-      #fff,
-      var(--light) 75%
-    );
+    background: radial-gradient(circle at 50% 35%, #fff, var(--light) 75%);
 
     .art {
       width: 100%;
@@ -3099,7 +3095,6 @@
   .cta-f {
     background: #fff;
     color: var(--deep);
-    border-radius: 16px;
     padding: 18px;
     box-shadow: 0 22px 44px rgba(0, 0, 0, 0.3);
     h3 {
@@ -3378,5 +3373,380 @@
   }
   50% {
     box-shadow: 0 0 0 5px rgba(62, 207, 142, 0);
+  }
+}
+/* ===== Request-a-quote card (right side of CTA) ===== */
+.shopify-page .cta-f {
+  position: relative;
+  padding: 22px;
+  border-top: 4px solid var(--amber);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.3);
+
+  > h3 {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--deep);
+  }
+  > p {
+    margin: 2px 0 14px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .shopify-contact {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    color: var(--deep);
+
+    /* inner title / subtitle */
+    h2,
+    h3,
+    h4 {
+      font-family: var(--fh);
+      color: var(--deep);
+      font-size: 17px;
+      margin-bottom: 2px;
+    }
+    p {
+      color: var(--soft);
+      font-size: 12.5px;
+      margin: 0 0 10px;
+    }
+
+    /* two-column form grid */
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      align-items: start;
+    }
+    form > *:has(textarea),
+    form > button,
+    form > [class*="submit"],
+    form > [class*="privacy"],
+    form > [class*="consent"],
+    form > [class*="full"] {
+      grid-column: 1 / -1;
+    }
+
+    /* labels */
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--deep);
+    }
+
+    /* inputs */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d3d6ea;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--deep);
+      font-size: 13.5px;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+      &::placeholder {
+        color: #9aa0bd;
+      }
+      &:focus {
+        outline: 0;
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(45, 52, 97, 0.15);
+      }
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    select {
+      appearance: none;
+      padding-right: 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232d3461' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    /* phone input (react-phone-input-2 / react-tel-input) */
+    .react-tel-input {
+      width: 100%;
+      font-family: inherit;
+
+      .form-control {
+        width: 100% !important;
+        height: auto !important;
+        padding: 9px 11px 9px 52px !important;
+        border: 1px solid #d3d6ea !important;
+        border-radius: 9px !important;
+        font-size: 13.5px !important;
+        box-shadow: none !important;
+        &:focus {
+          border-color: var(--navy) !important;
+          box-shadow: 0 0 0 3px rgba(45, 52, 97, 0.15) !important;
+        }
+      }
+      .flag-dropdown {
+        border: 1px solid #d3d6ea !important;
+        border-radius: 9px 0 0 9px !important;
+        background: var(--light) !important;
+      }
+      .selected-flag:hover,
+      .selected-flag.open {
+        background: #e9ebf6 !important;
+      }
+      .country-list {
+        border-radius: 10px;
+        box-shadow: var(--sh);
+        .country.highlight,
+        .country:hover {
+          background: var(--light);
+        }
+      }
+    }
+
+    /* validation */
+    [class*="error"],
+    .err,
+    .error-message {
+      margin-top: 3px;
+      color: var(--crim);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    input[aria-invalid="true"],
+    select[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: var(--crim);
+    }
+
+    /* checkbox / privacy line */
+    input[type="checkbox"] {
+      accent-color: var(--navy);
+    }
+    a {
+      color: var(--crim);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* submit button, same as .btn--amber */
+    button[type="submit"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffb73f, var(--amber));
+      color: var(--deep);
+      font-weight: 700;
+      font-size: 14px;
+      transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        background 0.2s;
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, #ffc566, #ffb73f);
+        box-shadow: 0 8px 16px rgba(30, 35, 71, 0.24);
+      }
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@media (max-width: 980px) {
+  .shopify-page .cta-f {
+    padding: 18px;
+  }
+}
+@media (max-width: 560px) {
+  .shopify-page .cta-f .shopify-contact form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Paste at the very bottom of Shopify.scss */
+.shopify-page .cta {
+  padding: 36px 0;
+
+  .cta-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    align-items: center;
+  }
+
+  .sq {
+    min-width: 0;
+    padding: 22px 24px;
+    background: #fff;
+    color: var(--navy);
+    border-left: 4px solid #d6d8e6;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.3);
+    scroll-margin-top: 90px;
+
+    h3 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+    p {
+      margin: 0;
+      color: var(--soft);
+      font-size: 12.5px;
+    }
+    .sq-hint {
+      margin: 2px 0 12px;
+    }
+
+    .sq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .sq-full {
+      grid-column: 1 / -1;
+    }
+    .sq-field {
+      min-width: 0;
+    }
+    .sq-field > label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      span {
+        color: var(--crim);
+      }
+    }
+
+    .sq-field > input,
+    .sq-field > select,
+    .sq-field > textarea,
+    .react-tel-input .form-control {
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #d6d8e6;
+      border-radius: 9px;
+      background-color: #fff;
+      color: var(--deep);
+      font-size: 13.5px;
+      &:focus {
+        outline: 0;
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(45, 52, 97, 0.14);
+      }
+    }
+    .sq-field > textarea {
+      height: 84px;
+      resize: vertical;
+    }
+
+    .react-tel-input {
+      .form-control {
+        padding-left: 58px;
+      }
+      .flag-dropdown {
+        background: #fff;
+        border: 1px solid #d6d8e6;
+        border-radius: 9px 0 0 9px;
+      }
+      .selected-flag {
+        width: 46px;
+        background: transparent;
+      }
+      .country-list {
+        color: var(--deep);
+        font-size: 13px;
+      }
+    }
+
+    .bad > input,
+    .bad > select,
+    .bad > textarea,
+    .bad .form-control {
+      border-color: var(--crim);
+    }
+
+    small {
+      display: block;
+      margin-top: 2px;
+      color: var(--crim);
+      font-size: 11px;
+    }
+
+    .sq-agree {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 12px;
+      color: var(--soft);
+      input {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 1px 0 0;
+        accent-color: var(--crim);
+      }
+      a {
+        color: var(--crim);
+        font-weight: 700;
+        text-decoration: underline;
+      }
+    }
+    .sq-err {
+      margin: -6px 0 8px;
+    }
+
+    .sq-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      background: var(--crim);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      transition: background 0.2s;
+      &:hover:not(:disabled) {
+        background: #a91d43;
+      }
+      &:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    }
+    .sq-status {
+      margin-top: 8px;
+      font-weight: 700;
+    }
+  }
+}
+
+@media (max-width: 980px) {
+  .shopify-page .cta .cta-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .shopify-page .cta .sq {
+    padding: 18px 14px;
+  }
+  .shopify-page .cta .sq .sq-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

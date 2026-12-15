@@ -14,6 +14,9 @@ import MvpDevelopment from "../Pages/MvpDevelopment/MvpDevelopment";
 import Shopify from "../Pages/Shopify/Shopify";
 import UIUXDesign from "../Pages/UIUX/UIUX";
 import MysteryShopping from "../Pages/MysteryShopping/MysteryShopping";
+import WebMaintenance from "../Pages/WebMaintenance/WebMaintenance";
+import WebsiteRedesign from "../Pages/WebsiteRedesign/WebsiteRedesign";
+import WellCreatorPOS from "../Pages/POS/POS";
 const WebRoutes = () => {
   return (
     <Routes>
@@ -32,6 +35,10 @@ const WebRoutes = () => {
       <Route path="/shopify-development" element={<Shopify />} />
       <Route path="/uiux-devlopment" element={<UIUXDesign />} />
       <Route path="/mystery-shopping" element={<MysteryShopping />} />
+            <Route path="/web-maintenance" element={<WebMaintenance />} />
+            <Route path="/website-redesign" element={<WebsiteRedesign />} />
+            <Route path="/pos" element={<WellCreatorPOS />} />
+
       
     </Routes>
   );

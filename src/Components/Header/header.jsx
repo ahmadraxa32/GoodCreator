@@ -18,6 +18,8 @@ import {
   PanelsTopLeft,
   Menu,
   ShoppingBag,
+  ShoppingCart,
+  Wrench,
   MonitorCog,
 } from "lucide-react";
 
@@ -26,85 +28,36 @@ import "./header.scss";
 const services = [
   {
     title: "Development",
-    description: "Build scalable digital products",
+    description: "Build powerful digital products",
     links: [
-      {
-        name: "Hire a Developer",
-        path: "/hire-a-devloper",
-        icon: Users,
-      },
-      {
-        name: ".NET Development",
-        path: "/dotNetDev",
-        icon: Code2,
-      },
-      {
-        name: "Full Cycle Development",
-        path: "/full-cycle-development",
-        icon: Rocket,
-      },
-      {
-        name: "Shopify Development",
-        path: "/shopify-development",
-        icon: ShoppingBag,
-      },
-      {
-        name: "UIUX Design",
-        path: "/uiux-devlopment",
-        icon: PanelsTopLeft,
-      },
-      {
-  name: "Mystery Shopping",
-  path: "/mystery-shopping",
-  icon: Store,
-},
+      { name: "Hire a Developer", path: "/hire-a-devloper", icon: Users },
+      { name: ".NET Development", path: "/dotNetDev", icon: Code2 },
+      { name: "Full Cycle Development", path: "/full-cycle-development", icon: Rocket },
+      { name: "Shopify Development", path: "/shopify-development", icon: ShoppingBag },
+      { name: "UI/UX Design", path: "/uiux-devlopment", icon: PanelsTopLeft },
+      { name: "Mystery Shopping", path: "/mystery-shopping", icon: Store },
+      { name: "POS Development", path: "/pos", icon: ShoppingCart },
     ],
   },
   {
     title: "Modernization",
-    description: "Upgrade and transform your technology",
+    description: "Modernize your existing technology",
     links: [
-      {
-        name: "App Modernization",
-        path: "/app-modernization",
-        icon: RefreshCcw,
-      },
-      {
-        name: "Discovery Phase",
-        path: "/discovery-phase",
-        icon: Search,
-      },
+      { name: "App Modernization", path: "/app-modernization", icon: RefreshCcw },
+      { name: "Discovery Phase", path: "/discovery-phase", icon: Search },
+      { name: "Web Maintenance", path: "/web-maintenance", icon: Wrench },
+      { name: "Website Redesign", path: "/website-redesign", icon: PanelsTopLeft },
     ],
   },
   {
     title: "Digital Solutions",
-    description: "Technology for business growth",
+    description: "Solutions that accelerate business growth",
     links: [
-      {
-        name: "SaaS Development",
-        path: "/saas-page",
-        icon: Layers3,
-      },
-      {
-        name: "Booking Solutions",
-        path: "/bookings",
-        icon: CalendarDays,
-      },
-      {
-        name: "Referral Program",
-        path: "/refferal",
-        icon: Globe,
-      },
-      {
-        name: "IT Consulting",
-        path: "/it-consulting",
-        icon: MonitorCog,
-      },
-      {
-        name: "MVP Development",
-        path: "/mvp-development",
-        icon: Rocket,
-      },
+      { name: "SaaS Development", path: "/saas-page", icon: Layers3 },
+      { name: "Booking Solutions", path: "/bookings", icon: CalendarDays },
+      { name: "Referral Program", path: "/refferal", icon: Globe },
+      { name: "IT Consulting", path: "/it-consulting", icon: MonitorCog },
+      { name: "MVP Development", path: "/mvp-development", icon: Rocket },
     ],
   },
 ];
@@ -125,38 +78,39 @@ const Header = () => {
   return (
     <header className="wc-header">
       <div className="wc-header__container">
+
         {/* BRAND */}
-        <Link
-          to="/"
-          className="wc-header__brand"
-          onClick={closeMenu}
-        >
+        <Link to="/" className="wc-header__brand" onClick={closeMenu}>
           <span className="wc-header__logo">W</span>
 
           <span className="wc-header__brand-text">
             <span className="wc-header__brand-name">
               Well<span>creator</span>
             </span>
-
             <small>Digital Excellence</small>
           </span>
         </Link>
 
         {/* NAVIGATION */}
-        <nav
-          className={`wc-header__nav ${
-            menuOpen ? "is-open" : ""
-          }`}
-        >
+        <nav className={`wc-header__nav ${menuOpen ? "is-open" : ""}`}>
+
           <NavLink to="/" end onClick={closeMenu}>
             Home
           </NavLink>
 
           {/* SERVICES */}
           <div
-            className={`wc-header__services ${
-              servicesOpen ? "is-open" : ""
-            }`}
+            className={`wc-header__services ${servicesOpen ? "is-open" : ""}`}
+            onMouseEnter={() => {
+              if (window.matchMedia("(min-width: 1051px)").matches) {
+                setServicesOpen(true);
+              }
+            }}
+            onMouseLeave={() => {
+              if (window.matchMedia("(min-width: 1051px)").matches) {
+                setServicesOpen(false);
+              }
+            }}
           >
             <button
               type="button"
@@ -165,27 +119,31 @@ const Header = () => {
               aria-expanded={servicesOpen}
             >
               Services
-              <ChevronDown size={15} />
+              <ChevronDown size={16} />
             </button>
 
             {/* MEGA MENU */}
             <div className="wc-header__mega-menu">
               <div className="wc-header__mega-inner">
-                {/* LEFT INTRO */}
+
+                {/* INTRO */}
                 <div className="wc-header__mega-intro">
                   <span className="wc-header__eyebrow">
+                    <span className="wc-header__eyebrow-line" />
                     OUR EXPERTISE
                   </span>
 
                   <h3>
-                    Ideas into
+                    Technology
                     <br />
-                    digital reality.
+                    that moves
+                    <br />
+                    businesses forward.
                   </h3>
 
                   <p>
-                    We engineer modern digital solutions that help
-                    businesses grow, evolve and stay ahead.
+                    From innovative ideas to powerful digital products,
+                    we build technology that creates measurable growth.
                   </p>
 
                   <Link
@@ -194,23 +152,29 @@ const Header = () => {
                     onClick={closeMenu}
                   >
                     Explore our work
-                    <ArrowUpRight size={16} />
+                    <ArrowUpRight size={17} />
                   </Link>
 
                   <div className="wc-header__intro-badge">
                     <span className="wc-header__badge-dot" />
-                    Engineering for growth
+                    Building what's next
                   </div>
                 </div>
 
-                {/* SERVICES COLUMNS */}
+                {/* SERVICE COLUMNS */}
                 <div className="wc-header__mega-columns">
-                  {services.map((group) => (
+                  {services.map((group, index) => (
                     <div
                       className="wc-header__mega-column"
                       key={group.title}
                     >
-                      <h4>{group.title}</h4>
+                      <div className="wc-header__column-heading">
+                        <span className="wc-header__column-number">
+                          0{index + 1}
+                        </span>
+                        <h4>{group.title}</h4>
+                      </div>
+
                       <p>{group.description}</p>
 
                       {group.links.map((item) => {
@@ -224,10 +188,7 @@ const Header = () => {
                             className="wc-header__service-link"
                           >
                             <span className="wc-header__service-icon">
-                              <Icon
-                                size={17}
-                                strokeWidth={1.8}
-                              />
+                              <Icon size={17} strokeWidth={1.8} />
                             </span>
 
                             <span className="wc-header__service-name">
@@ -244,6 +205,7 @@ const Header = () => {
                     </div>
                   ))}
                 </div>
+
               </div>
             </div>
           </div>
@@ -256,7 +218,6 @@ const Header = () => {
             Bookings
           </NavLink>
 
-          {/* MOBILE CTA */}
           <Link
             to="/bookings"
             className="wc-header__mobile-cta"
@@ -277,7 +238,7 @@ const Header = () => {
           <ArrowUpRight size={18} />
         </Link>
 
-        {/* MOBILE MENU */}
+        {/* MOBILE TOGGLE */}
         <button
           type="button"
           className="wc-header__toggle"
@@ -288,12 +249,9 @@ const Header = () => {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
         >
-          {menuOpen ? (
-            <X size={22} />
-          ) : (
-            <Menu size={22} />
-          )}
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
+
       </div>
     </header>
   );

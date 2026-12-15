@@ -1,892 +1,444 @@
+import React, { useEffect, useRef, useState } from "react";
+import "./DotNetDevlopment.scss";
 
-import React, { useEffect, useRef } from "react";
-import "./DotNetDevlopment.scss"
+// Set to your real endpoint to send messages. Empty = preview mode.
+const CONTACT_ENDPOINT = "";
 
-const DotNetDevelopment = () => {
+const ICONS = {
+  users: "M16 11a3 3 0 1 0 0-6M8 11a3 3 0 1 0 0-6m0 8c-3 0-5 1.5-5 4h10c0-2.5-2-4-5-4zm8 0c3 0 5 1.5 5 4h-3",
+  plug: "M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zm6 9v4",
+  chart: "M4 20V10m6 10V4m6 16v-7m5 7H3",
+  box: "M12 3l9 5v8l-9 5-9-5V8zm0 8l9-3m-9 3L3 8m9 3v10",
+  file: "M6 3h8l4 4v14H6zm8 0v4h4M9 12h6m-6 4h6",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zm-3 9l2 2 4-4",
+  cloud: "M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z",
+  cpu: "M6 6h12v12H6zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4",
+  code: "M8 7l-5 5 5 5m8-10l5 5-5 5M14 4l-4 16",
+  check: "M5 12l5 5 9-10",
+};
+const Ic = ({ n }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[n]} /></svg>;
+const Live = ({ items }) => <output className="live" aria-live="off" data-live={items} />;
+
+const FLOW = [
+  ["Development", "We turn requirements into clean, maintainable C# code with an architecture that grows with your business.", "Compiling…|Tests passing|Code review approved"],
+  ["Deployment", "Automated pipelines release your application to Azure, on-premises or hybrid environments with minimal downtime.", "Building image…|Deploying to staging|Release live"],
+  ["Improvement", "We monitor, optimize and extend the product so it keeps pace with your users and your goals.", "Watching response times|Query optimised|Feature queued"],
+];
+const CAPS = [
+  ["users", "B2C and B2B Portals", "Customer and partner portals with secure accounts, ordering and self-service.", "Partner signed in|Order placed"],
+  ["plug", "API and Web Services", "REST and SOAP services that connect your systems reliably.", "GET /orders 200|POST /sync 201"],
+  ["users", "CRM Development", "Customer relationship tools shaped around your sales and support process.", "Lead assigned|Ticket resolved"],
+  ["chart", "ERP Development", "Unified systems for finance, inventory, HR and operations.", "Stock updated|Invoice posted"],
+  ["globe", "Content Management and Distribution", "Publish and distribute content across channels from one place.", "Draft saved|Published to web"],
+  ["shield", "Extranet and Intranet Solutions", "Private networks for employees, partners and clients.", "Access verified|Role updated"],
+  ["file", "Document and Process Management", "Digital workflows, approvals and document storage.", "Awaiting approval|Approved"],
+  ["box", "Company Sites and Portals", "Fast, maintainable corporate websites and portals.", "Page cached|Health check OK"],
+  ["code", "Line-of-Business Applications", "Custom applications for the tasks your business depends on.", "Job running|Job complete"],
+];
+const SERVICES = [
+  ["Custom .NET Web Application Development", "Responsive, high-performance web applications built with ASP.NET Core.", ["ASP.NET Core and Blazor", "Secure, scalable architecture", "Third-party integrations"]],
+  [".NET Integration & Migration", "Connect systems and move legacy software to current .NET versions safely.", ["Legacy to .NET migration", "Data and API integration", "Zero-surprise cutover plans"]],
+  [".NET App Modernization", "Refresh aging applications for better speed, security and maintainability.", ["Code refactoring", "Cloud and microservice readiness", "UI and UX upgrades"]],
+  [".NET Consultation & Project Analysis", "Expert review of your idea, codebase or architecture before you invest.", ["Technical audits", "Estimates and roadmaps", "Technology recommendations"]],
+  ["Custom .NET Desktop Application Development", "Powerful Windows applications for internal and customer-facing use.", ["WPF and WinForms", "Offline-capable apps", "Hardware and device support"]],
+  ["Custom .NET Mobile Application Development", "Cross-platform iOS and Android apps from a single codebase.", [".NET MAUI and Xamarin", "Native device features", "App store release support"]],
+];
+const STATS = [["Years of Expertise", 11, "+"], ["Projects Delivered", 91, "+"], [".NET Developers", 10, "+"], ["Senior or Middle-Level Developers", 85, "%"]];
+const WHY = [
+  ["code", ".NET Development Consulting", "Senior engineers help you choose the right architecture, tools and roadmap before a line of code is written.", "Reviewing architecture|Drafting roadmap"],
+  ["users", "Staff Augmentation", "Add experienced .NET developers to your team quickly.", "Matching skills|Developer onboarding"],
+  ["chart", "Agile Development Methodologies", "Short sprints, regular demos and room to change direction.", "Sprint in progress|Demo scheduled"],
+  ["check", "Quality-Centric Approach", "Code reviews and automated and manual testing at every stage.", "Running tests…|All checks passed"],
+  ["shield", "Support & Maintenance", "Updates, monitoring and fixes after release.", "Monitoring|Patch applied"],
+  ["globe", "Transparent Procedure", "Clear scope, pricing and progress reports throughout.", "Report prepared|Scope confirmed"],
+];
+// [tab number, title, description]
+const SOLUTIONS = [
+  [0, ".NET Microservice Development", "Independent, resilient services that scale and deploy separately."],
+  [0, ".NET Cloud Development", "Cloud-native applications for Azure and other major platforms."],
+  [1, ".NET Machine Learning App Development", "Apps that predict, classify and automate using ML.NET and AI services."],
+  [2, ".NET Internet of Things App Development", "Connected device software with real-time data and dashboards."],
+];
+const CODE = ["public class OrdersController", "{", "  [HttpGet]", "  public async Task<IActionResult> Get()", "  {", "    var data = await _svc.LoadAsync();", "    return Ok(data); // fast, secure, tested", "  }", "}"];
+const FIELDS = [["name", "Name", "text"], ["company", "Company (optional)", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"], ["website", "Website (optional)", "url"], ["msg", "Message", "area"]];
+const RULES = {
+  name: (v) => (v.trim().length < 2 ? "Enter your name (at least 2 characters)." : ""),
+  email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Enter a valid email address, like name@company.com."),
+  phone: (v) => (/^\d{6,14}$/.test(v.replace(/[\s\-().]/g, "")) ? "" : "Enter a phone number with 6 to 14 digits."),
+  website: (v) => (!v.trim() || /^https?:\/\/[^\s.]+\.\S+$/.test(v.trim()) ? "" : "Enter a full address, like https://example.com."),
+  msg: (v) => (v.trim().length < 10 ? "Tell us a little more (at least 10 characters)." : ""),
+};
+const EMPTY = { name: "", company: "", email: "", code: "+44", phone: "", website: "", msg: "" };
+
+function ContactForm() {
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const check = (id, v) => RULES[id]?.(v) || "";
+  const change = (id, v) => {
+    setValues((s) => ({ ...s, [id]: v }));
+    if (errors[id]) setErrors((s) => ({ ...s, [id]: check(id, v) }));
+  };
+  const submit = async (e) => {
+    e.preventDefault();
+    const found = Object.fromEntries(Object.keys(RULES).map((k) => [k, check(k, values[k])]));
+    setErrors(found);
+    setStatus("");
+    const bad = Object.keys(found).find((k) => found[k]);
+    if (bad) return e.target.elements[bad].focus();
+    if (!CONTACT_ENDPOINT) return setStatus("Preview mode: your details are valid, but nothing was sent.");
+    setBusy(true);
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+      if (!res.ok) throw new Error();
+      setValues(EMPTY);
+      setStatus("Message sent. We will be in touch.");
+    } catch {
+      setStatus("Message not sent. Please try again or email info@wellcreator.com.");
+    }
+    setBusy(false);
+  };
+
+  return (
+    <form className="form" noValidate onSubmit={submit}>
+      {FIELDS.map(([id, label, type]) => {
+        const props = { id, name: id, value: values[id], "aria-invalid": !!errors[id], onChange: (e) => change(id, e.target.value), onBlur: () => setErrors((s) => ({ ...s, [id]: check(id, values[id]) })) };
+        return (
+          <div key={id} className={`f${type === "area" ? " f--full" : ""}${errors[id] ? " bad" : ""}`}>
+            <label htmlFor={id}>{label}</label>
+            {type === "area" ? <textarea {...props} /> : id === "phone" ? (
+              <div className="phone-row">
+                <select aria-label="Country code" value={values.code} onChange={(e) => change("code", e.target.value)}>
+                  {["+44", "+92", "+1", "+971"].map((c) => <option key={c}>{c}</option>)}
+                </select>
+                <input type="tel" {...props} />
+              </div>
+            ) : <input type={type} {...props} />}
+            <span className="err">{errors[id]}</span>
+          </div>
+        );
+      })}
+      <button className="btn f--full" disabled={busy}>{busy ? "Sending…" : "Send message"}</button>
+      {status && <p className="ok f--full" role="status">{status}</p>}
+    </form>
+  );
+}
+
+const TABS = ["Microservices & Cloud", "Machine Learning", "Internet of Things"];
+const SERVICES_MAP = ["Orders", "Payments", "Accounts", "Search"];
+const LOGS = ["build: Orders.Api succeeded", "test: all checks passed", "push: image to registry", "deploy: rolling update", "health: 200 OK", "scale: instance added"];
+const SAMPLES = [["Support ticket", "Billing", 94], ["Product photo", "Footwear", 89], ["Payment", "Looks normal", 97], ["Review text", "Positive", 91]];
+const DEVICES = [["Cold room", 4, "°C"], ["Server rack", 22, "°C"], ["Warehouse", 48, "% RH"]];
+
+function Solutions() {
+  const [tab, setTab] = useState(0);
+  const [t, setT] = useState(0);
+  const hold = useRef(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = setInterval(() => !document.hidden && setT((n) => n + 1), 1200);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (t && t % 7 === 0 && !hold.current) setTab((n) => (n + 1) % TABS.length);
+  }, [t]);
+
+  const bars = (seed) => (
+    <div className="sol__bars" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ height: `${28 + (((i + t) * seed) % 68)}%` }} />)}
+    </div>
+  );
+  const copy = SOLUTIONS.filter((x) => x[0] === tab);
+
+  return (
+    <div className="sol" onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)} onFocus={() => (hold.current = true)} onBlur={() => (hold.current = false)}>
+      <div className="sol__tabs">
+        {TABS.map((name, i) => <button type="button" key={name} aria-pressed={tab === i} onClick={() => setTab(i)}>{name}</button>)}
+      </div>
+      <div className="sol__panel" key={tab}>
+        <div className="sol__copy">
+          {copy.map(([, h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
+        </div>
+        <div className="sol__screen">
+          <div className="sol__top"><span>{TABS[tab]} console</span><em>Demo data</em></div>
+          {tab === 0 && (
+            <>
+              <div className="sol__gateway">API gateway <b>{120 + ((t * 17) % 60)} req/s</b></div>
+              <div className="sol__nodes">
+                {SERVICES_MAP.map((n, i) => (
+                  <div key={n} className={t % 4 === i ? "hot" : ""}>
+                    <b>{n}</b>
+                    <span>{[0, 1, 2, 3].map((k) => <i key={k} className={k < 2 + ((t % 4 === i) ? 2 : 0) ? "up" : ""} />)}</span>
+                    <small>{t % 4 === i ? "Scaling out" : "Healthy"}</small>
+                  </div>
+                ))}
+              </div>
+              <ul className="sol__log">{[0, 1, 2].map((k) => <li key={k}>{LOGS[(t + k) % LOGS.length]}</li>)}</ul>
+            </>
+          )}
+          {tab === 1 && (
+            <>
+              {SAMPLES.map(([item, label, score], i) => (
+                <div key={item} className={`sol__predict${t % 4 === i ? " hot" : ""}`}>
+                  <span>{item}</span><b>{label}</b>
+                  <div><i style={{ width: `${t % 4 === i ? score : score - 18}%` }} /></div>
+                  <em>{score}%</em>
+                </div>
+              ))}
+              <small>Model confidence over recent runs</small>
+              {bars(13)}
+            </>
+          )}
+          {tab === 2 && (
+            <>
+              <div className="sol__dials">
+                {DEVICES.map(([name, base, unit], i) => {
+                  const v = base + ((t + i) % 3);
+                  return <div key={name}><div className="sol__dial" style={{ "--v": `${30 + ((t * 7 + i * 23) % 50)}%` }}><b>{v}</b><small>{unit}</small></div><span>{name}</span></div>;
+                })}
+              </div>
+              <small>Live sensor signal</small>
+              {bars(29)}
+              <p className="sol__alert">{t % 6 < 3 ? "All devices online" : "Cold room door opened, alert sent"}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function useTick(ms) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = setInterval(() => !document.hidden && setN((x) => x + 1), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return n;
+}
+
+function Capabilities() {
+  const [active, setActive] = useState(0);
+  const hold = useRef(false);
+  const t = useTick(1300);
+  useEffect(() => {
+    if (t && t % 3 === 0 && !hold.current) setActive((n) => (n + 1) % CAPS.length);
+  }, [t]);
+  const [icon, title, text, events] = CAPS[active];
+  const list = events.split("|");
+  return (
+    <div className="explorer" onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)} onFocus={() => (hold.current = true)} onBlur={() => (hold.current = false)}>
+      <div className="explorer__list">
+        {CAPS.map(([ic, name], i) => (
+          <button type="button" key={name} aria-pressed={i === active} onClick={() => setActive(i)}><Ic n={ic} />{name}</button>
+        ))}
+      </div>
+      <div className="explorer__view" key={active}>
+        <Ic n={icon} />
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <div className="explorer__feed">
+          <small>Activity (demo data)</small>
+          {[0, 1, 2].map((k) => <div key={k}><i />{list[(t + k) % list.length]}<span>{k ? `${k * 4}s ago` : "now"}</span></div>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const ORDER_STEPS = ["Received", "Packed", "On the way", "Delivered"];
+
+function MobileDemo() {
+  const t = useTick(1600);
+  const step = t % ORDER_STEPS.length;
+  const id = 2041 + Math.floor(t / ORDER_STEPS.length);
+  return (
+    <div className="mobile" aria-hidden="true">
+      <div className="device device--ios">
+        <span className="device__island" />
+        <div className="device__status"><b>9:41</b><span>5G ▮▮▮</span></div>
+        <div className="device__screen">
+          {step === 3 && <div className="push">Order #{id} delivered</div>}
+          <h4>My Orders</h4>
+          <div className="balance"><small>Today (demo)</small><b>£{1240 + (t % 20) * 18}</b></div>
+          {[0, 1, 2].map((k) => (
+            <div className="order" key={k}><span>#{id - k}</span><em className={k || step === 3 ? "done" : ""}>{k ? "Delivered" : ORDER_STEPS[step]}</em></div>
+          ))}
+          <nav><span className="on">Home</span><span>Orders</span><span>Profile</span></nav>
+        </div>
+      </div>
+      <div className="device device--android">
+        <span className="device__cam" />
+        <div className="device__status"><b>9:41</b><span>▲ ▮</span></div>
+        <div className="device__screen">
+          <div className="appbar">Track order #{id}</div>
+          <div className="map"><span className="map__road" /><span className="map__van" style={{ "--s": step }} /><span className="map__pin" /></div>
+          <ol className="track">{ORDER_STEPS.map((x, i) => <li key={x} className={i <= step ? "done" : ""}>{x}</li>)}</ol>
+        </div>
+      </div>
+      <p className="mobile__sync">One .NET MAUI codebase · both synced with your .NET API</p>
+    </div>
+  );
+}
+
+const Head = ({ title, text }) => <div className="sec__head"><h2>{title}</h2><p>{text}</p></div>;
+
+export default function DotNetDevelopment() {
   const pageRef = useRef(null);
 
   useEffect(() => {
     const root = pageRef.current;
-    if (!root) return;
-
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    // Smooth in-page links
-    const smoothLinks = root.querySelectorAll('a[href^="#"]');
-
-    const handleSmoothLink = (e) => {
-      const target = root.querySelector(
-        e.currentTarget.getAttribute("href")
-      );
-
-      if (!target) return;
-
-      e.preventDefault();
-      target.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "start",
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tick = 0;
+    const run = () => {
+      root.querySelectorAll("[data-live]").forEach((el, i) => {
+        const list = el.dataset.live.split("|");
+        el.textContent = list[(Math.floor((tick + i) / 2)) % list.length];
       });
+      root.querySelectorAll("[data-cycle]").forEach((box) => {
+        [...box.children].forEach((child, i) => child.classList.toggle("is-on", i === tick % box.children.length));
+      });
+      tick += 1;
     };
+    run();
+    const timer = reduce ? null : setInterval(() => !document.hidden && run(), 1800);
 
-    smoothLinks.forEach((link) =>
-      link.addEventListener("click", handleSmoothLink)
-    );
-
-    // Count-up statistics
-    const counters = root.querySelectorAll("[data-count]");
-    const animationFrames = new Set();
-
-    const runCounter = (element) => {
-      const end = Number(element.dataset.count);
-
-      if (reduceMotion) {
-        element.textContent = end;
-        return;
-      }
-
-      let start = null;
-      const duration = 1600;
-
-      element.textContent = "0";
-
-      const step = (timestamp) => {
-        if (start === null) start = timestamp;
-
-        const progress = Math.min(
-          (timestamp - start) / duration,
-          1
-        );
-
-        element.textContent = Math.round(
-          end * (1 - Math.pow(1 - progress, 3))
-        );
-
-        if (progress < 1) {
-          const frame = requestAnimationFrame(step);
-          animationFrames.add(frame);
-        }
+    const frames = [];
+    const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      io.unobserve(target);
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.max(0, Math.min((now - start) / 1500, 1));
+        target.textContent = Math.round(target.dataset.count * (1 - (1 - p) ** 3));
+        if (p < 1) frames.push(requestAnimationFrame(step));
       };
+      if (!reduce) frames.push(requestAnimationFrame(step));
+    }));
+    root.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
 
-      const frame = requestAnimationFrame(step);
-      animationFrames.add(frame);
-    };
-
-    let counterObserver;
-
-    if ("IntersectionObserver" in window) {
-      counterObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              runCounter(entry.target);
-              counterObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.6 }
-      );
-
-      counters.forEach((counter) =>
-        counterObserver.observe(counter)
-      );
-    } else {
-      counters.forEach((counter) => {
-        counter.textContent = counter.dataset.count;
-      });
-    }
-
-    // Carousel
-    const track = root.querySelector("#track");
-    const prev = root.querySelector("#prev");
-    const next = root.querySelector("#next");
-    const status = root.querySelector("#status");
-    const car = track?.parentElement;
-
-    let index = 0;
-    let touchStartX = 0;
-
-    const slides = track ? Array.from(track.children) : [];
-
-    const perView = () => {
-      return window.innerWidth < 768
-        ? 1
-        : window.innerWidth < 1024
-        ? 2
-        : 3;
-    };
-
-    const updateCarousel = () => {
-      if (!track || !prev || !next || !status || !slides.length) {
-        return;
-      }
-
-      const visible = perView();
-      const max = Math.max(slides.length - visible, 0);
-
-      index = Math.min(Math.max(index, 0), max);
-
-      track.style.setProperty("--pv", visible);
-
-      const slideWidth = slides[0].getBoundingClientRect().width;
-      const styles = window.getComputedStyle(track);
-      const gap = parseFloat(styles.columnGap) || 24;
-      const step = slideWidth + gap;
-
-      track.style.transform = `translateX(${-index * step}px)`;
-
-      prev.disabled = index === 0;
-      next.disabled = index === max;
-
-      status.textContent =
-        `Showing ${index + 1}–${Math.min(
-          index + visible,
-          slides.length
-        )} of ${slides.length}`;
-    };
-
-    const handlePrev = () => {
-      index--;
-      updateCarousel();
-    };
-
-    const handleNext = () => {
-      index++;
-      updateCarousel();
-    };
-
-    const handleCarouselKeydown = (e) => {
-      if (e.key === "ArrowLeft") {
-        index--;
-        updateCarousel();
-      }
-
-      if (e.key === "ArrowRight") {
-        index++;
-        updateCarousel();
-      }
-    };
-
-    const handleTouchStart = (e) => {
-      touchStartX = e.touches[0].clientX;
-    };
-
-    const handleTouchEnd = (e) => {
-      const distance = e.changedTouches[0].clientX - touchStartX;
-
-      if (Math.abs(distance) > 40) {
-        index += distance < 0 ? 1 : -1;
-        updateCarousel();
-      }
-    };
-
-    prev?.addEventListener("click", handlePrev);
-    next?.addEventListener("click", handleNext);
-    car?.addEventListener("keydown", handleCarouselKeydown);
-    car?.addEventListener("touchstart", handleTouchStart, {
-      passive: true,
-    });
-    car?.addEventListener("touchend", handleTouchEnd);
-
-    window.addEventListener("resize", updateCarousel);
-
-    updateCarousel();
-
-    // Form validation
-    const form = root.querySelector("#form");
-    const successMessage = root.querySelector("#ok");
-
-    const rules = {
-      name: (value) =>
-        value.trim().length < 2
-          ? "Enter your name (at least 2 characters)."
-          : "",
-
-      company: () => "",
-
-      phone: (value) => {
-        const digits = value.replace(/[\s\-().]/g, "");
-
-        return /^\d{6,14}$/.test(digits)
-          ? ""
-          : "Enter a phone number with 6 to 14 digits.";
-      },
-
-      email: (value) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-          ? ""
-          : "Enter a valid email address, like name@company.com.",
-
-      website: (value) => {
-        if (!value.trim()) return "";
-
-        try {
-          const url = new URL(value.trim());
-
-          return /^https?:$/.test(url.protocol)
-            ? ""
-            : "Start the address with http:// or https://.";
-        } catch {
-          return "Enter a full address, like https://example.com.";
-        }
-      },
-
-      msg: (value) =>
-        value.trim().length < 10
-          ? "Tell us a little more (at least 10 characters)."
-          : "",
-    };
-
-    const checkField = (id) => {
-      const input = root.querySelector(`#${id}`);
-      if (!input) return true;
-
-      const message = rules[id](input.value);
-      const field = input.closest(".f");
-      const error = root.querySelector(`#${id}-e`);
-
-      if (!field || !error) return !message;
-
-      error.textContent = message;
-
-      field.classList.toggle("bad", Boolean(message));
-      field.classList.toggle(
-        "good",
-        !message && Boolean(input.value.trim())
-      );
-
-      input.setAttribute(
-        "aria-invalid",
-        message ? "true" : "false"
-      );
-
-      if (message) {
-        input.setAttribute("aria-describedby", `${id}-e`);
-      } else {
-        input.removeAttribute("aria-describedby");
-      }
-
-      return !message;
-    };
-
-    const fieldIds = Object.keys(rules);
-
-    const handleFieldBlur = (e) => {
-      checkField(e.currentTarget.id);
-    };
-
-    const handleFieldInput = (e) => {
-      const field = e.currentTarget.closest(".f");
-
-      if (field?.classList.contains("bad")) {
-        checkField(e.currentTarget.id);
-      }
-    };
-
-    fieldIds.forEach((id) => {
-      const input = root.querySelector(`#${id}`);
-
-      input?.addEventListener("blur", handleFieldBlur);
-      input?.addEventListener("input", handleFieldInput);
-    });
-
-    const handleFormSubmit = (e) => {
-      e.preventDefault();
-
-      if (successMessage) {
-        successMessage.hidden = true;
-      }
-
-      let firstInvalid = null;
-
-      fieldIds.forEach((id) => {
-        if (!checkField(id) && !firstInvalid) {
-          firstInvalid = root.querySelector(`#${id}`);
-        }
-      });
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return;
-      }
-
-      // Connect this form to your backend/API to actually send messages.
-      if (successMessage) {
-        successMessage.hidden = false;
-      }
-
-      form.reset();
-
-      form.querySelectorAll(".good, .bad").forEach((element) => {
-        element.classList.remove("good", "bad");
-      });
-
-      fieldIds.forEach((id) => {
-        const input = root.querySelector(`#${id}`);
-        const error = root.querySelector(`#${id}-e`);
-
-        input?.removeAttribute("aria-invalid");
-        input?.removeAttribute("aria-describedby");
-
-        if (error) error.textContent = "";
-      });
-    };
-
-    form?.addEventListener("submit", handleFormSubmit);
-
-    // Cleanup
     return () => {
-      smoothLinks.forEach((link) =>
-        link.removeEventListener("click", handleSmoothLink)
-      );
-
-      counterObserver?.disconnect();
-
-      animationFrames.forEach((frame) =>
-        cancelAnimationFrame(frame)
-      );
-
-      prev?.removeEventListener("click", handlePrev);
-      next?.removeEventListener("click", handleNext);
-      car?.removeEventListener("keydown", handleCarouselKeydown);
-      car?.removeEventListener("touchstart", handleTouchStart);
-      car?.removeEventListener("touchend", handleTouchEnd);
-
-      window.removeEventListener("resize", updateCarousel);
-
-      fieldIds.forEach((id) => {
-        const input = root.querySelector(`#${id}`);
-
-        input?.removeEventListener("blur", handleFieldBlur);
-        input?.removeEventListener("input", handleFieldInput);
-      });
-
-      form?.removeEventListener("submit", handleFormSubmit);
+      clearInterval(timer);
+      io.disconnect();
+      frames.forEach(cancelAnimationFrame);
     };
   }, []);
 
+  const jump = (id) => (e) => {
+    e.preventDefault();
+    pageRef.current.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-        <div className="dotnet-page">
-
-    <div ref={pageRef}>
-      {/* SVG ICON SPRITE */}
-      <svg
-        className="sprite"
-        width="0"
-        height="0"
-        aria-hidden="true"
-      >
-        <symbol id="i-users" viewBox="0 0 24 24">
-          <path d="M16 11a3 3 0 1 0 0-6M8 11a3 3 0 1 0 0-6m0 8c-3 0-5 1.5-5 4h10c0-2.5-2-4-5-4zm8 0c3 0 5 1.5 5 4h-3" />
-        </symbol>
-
-        <symbol id="i-plug" viewBox="0 0 24 24">
-          <path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zm6 9v4" />
-        </symbol>
-
-        <symbol id="i-chart" viewBox="0 0 24 24">
-          <path d="M4 20V10m6 10V4m6 16v-7m5 7H3" />
-        </symbol>
-
-        <symbol id="i-box" viewBox="0 0 24 24">
-          <path d="M12 3l9 5v8l-9 5-9-5V8zm0 8l9-3m-9 3L3 8m9 3v10" />
-        </symbol>
-
-        <symbol id="i-file" viewBox="0 0 24 24">
-          <path d="M6 3h8l4 4v14H6zm8 0v4h4M9 12h6m-6 4h6" />
-        </symbol>
-
-        <symbol id="i-globe" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-        </symbol>
-
-        <symbol id="i-shield" viewBox="0 0 24 24">
-          <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zm-3 9l2 2 4-4" />
-        </symbol>
-
-        <symbol id="i-cloud" viewBox="0 0 24 24">
-          <path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />
-        </symbol>
-
-        <symbol id="i-cpu" viewBox="0 0 24 24">
-          <rect x="6" y="6" width="12" height="12" rx="2" />
-          <path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" />
-        </symbol>
-
-        <symbol id="i-code" viewBox="0 0 24 24">
-          <path d="M8 7l-5 5 5 5m8-10l5 5-5 5M14 4l-4 16" />
-        </symbol>
-
-        <symbol id="i-phone" viewBox="0 0 24 24">
-          <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-        </symbol>
-
-        <symbol id="i-mail" viewBox="0 0 24 24">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="M3 7l9 6 9-6" />
-        </symbol>
-
-        <symbol id="i-pin" viewBox="0 0 24 24">
-          <path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" />
-          <circle cx="12" cy="10" r="2.5" />
-        </symbol>
-
-        <symbol id="i-check" viewBox="0 0 24 24">
-          <path d="M5 12l5 5 9-10" />
-        </symbol>
-
-        <symbol id="i-arrow" viewBox="0 0 24 24">
-          <path d="M5 12h14m-6-6l6 6-6 6" />
-        </symbol>
-      </svg>
-
+    <div className="dotnet-page" ref={pageRef}>
       <main id="main">
-        {/* 1. Hero */}
-        <section className="hero" aria-labelledby="hero-title">
+        <section className="hero">
           <div className="wrap hero__grid">
             <div className="hero__copy">
               <nav className="crumbs" aria-label="Breadcrumb">
-                <ol>
-                  <li><a href="/">Home</a></li>
-                  <li><a href="/services">Services</a></li>
-                  <li aria-current="page">.NET Development</li>
-                </ol>
+                <ol><li><a href="/">Home</a></li><li><a href="/services">Services</a></li><li aria-current="page">.NET Development</li></ol>
               </nav>
-
-              <h1 id="hero-title">Top .NET Development Services</h1>
-
-              <p className="lead">
-                We design, build and maintain secure, scalable software on
-                the Microsoft .NET platform, from customer portals and APIs
-                to ERP systems and cloud-native services.
-              </p>
-
+              <h1>Top .NET Development Services</h1>
+              <p className="lead">We design, build and maintain secure, scalable software on the Microsoft .NET platform, from customer portals and APIs to ERP systems and cloud-native services.</p>
               <div className="hero__actions">
-                <a className="btn" href="#contact">
-                  Start your project
-                  <svg className="ic"><use href="#i-arrow" /></svg>
-                </a>
-
-                <a className="btn btn--ghost" href="#services">
-                  Explore services
-                </a>
+                <a className="btn" href="#contact" onClick={jump("#contact")}>Start your project</a>
+                <a className="btn btn--ghost" href="#services" onClick={jump("#services")}>Explore services</a>
               </div>
             </div>
-
             <div className="hero__art" aria-hidden="true">
               <div className="code">
-                <div className="code__bar">
-                  <i></i><i></i><i></i>
-                  <span>OrdersController.cs</span>
-                </div>
-
-                <pre>
-                  <code>
-                    <b className="k">public class</b>{" "}
-                    <b className="t">OrdersController</b>
-                    {"\n{\n "}
-                    <b className="k">[HttpGet]</b>
-                    {"\n "}
-                    <b className="k">public async</b>{" "}
-                    Task&lt;IActionResult&gt; Get()
-                    {"\n {\n   "}
-                    <b className="k">var</b> data ={" "}
-                    <b className="k">await</b> _svc.LoadAsync();
-                    {"\n   "}
-                    <b className="k">return</b> Ok(data);{" "}
-                    <b className="c">// fast, secure, tested</b>
-                    {"\n }\n}"}
-                  </code>
-                </pre>
+                <div className="code__bar"><i></i><i></i><i></i><span>OrdersController.cs</span></div>
+                <pre data-cycle>{CODE.map((line, i) => <code key={i}>{line}</code>)}</pre>
+                <Live items="Azure ready · build running|Secure by design · scan clean|GET /orders 200 OK" />
               </div>
-
-              <div className="chip chip--a">
-                <svg className="ic"><use href="#i-cloud" /></svg>
-                Azure ready
-              </div>
-
-              <div className="chip chip--b">
-                <svg className="ic"><use href="#i-shield" /></svg>
-                Secure by design
-              </div>
-
-              <span className="orb orb--1"></span>
-              <span className="orb orb--2"></span>
+              <p className="demo">Activity indicators on this page are demo data.</p>
             </div>
           </div>
         </section>
 
-        {/* 2. Overview */}
-        <section className="sec" aria-labelledby="ov-title">
+        <section className="sec">
           <div className="wrap">
-            <div className="sec__head">
-              <h2 id="ov-title">
-                Create High-Performance Solutions with .NET Development Service
-              </h2>
-              <p>
-                Whether you need a new product or a better version of an
-                existing one, we guide your .NET project through three
-                connected stages.
-              </p>
-            </div>
-
-            <ol className="flow">
-              <li>
-                <span className="flow__n">1</span>
-                <h3>Development</h3>
-                <p>
-                  We turn requirements into clean, maintainable C# code
-                  with an architecture that grows with your business.
-                </p>
-              </li>
-
-              <li>
-                <span className="flow__n">2</span>
-                <h3>Deployment</h3>
-                <p>
-                  Automated pipelines release your application to Azure,
-                  on-premises or hybrid environments with minimal downtime.
-                </p>
-              </li>
-
-              <li>
-                <span className="flow__n">3</span>
-                <h3>Improvement</h3>
-                <p>
-                  We monitor, optimize and extend the product so it keeps
-                  pace with your users and your goals.
-                </p>
-              </li>
+            <Head title="Create High-Performance Solutions with .NET Development Service" text="Whether you need a new product or a better version of an existing one, we guide your .NET project through three connected stages." />
+            <ol className="flow" data-cycle>
+              {FLOW.map(([h, p, live], i) => <li key={h}><span className="flow__n">{i + 1}</span><h3>{h}</h3><p>{p}</p><Live items={live} /></li>)}
             </ol>
           </div>
         </section>
 
-        {/* 3. Capabilities */}
-        <section className="sec sec--tint" aria-labelledby="cap-title">
+        <section className="sec sec--tint">
           <div className="wrap">
-            <div className="sec__head">
-              <h2 id="cap-title">.NET Development Capabilities</h2>
-              <p>Nine solution types our team delivers regularly.</p>
-            </div>
-
-            <ul className="caps">
-              <li>
-                <svg className="ic"><use href="#i-users" /></svg>
-                <h3>B2C and B2B Portals</h3>
-                <p>Customer and partner portals with secure accounts, ordering and self-service.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-plug" /></svg>
-                <h3>API and Web Services</h3>
-                <p>REST and SOAP services that connect your systems reliably.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-users" /></svg>
-                <h3>CRM Development</h3>
-                <p>Customer relationship tools shaped around your sales and support process.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-chart" /></svg>
-                <h3>ERP Development</h3>
-                <p>Unified systems for finance, inventory, HR and operations.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-globe" /></svg>
-                <h3>Content Management and Distribution</h3>
-                <p>Publish and distribute content across channels from one place.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-shield" /></svg>
-                <h3>Extranet and Intranet Solutions</h3>
-                <p>Private networks for employees, partners and clients.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-file" /></svg>
-                <h3>Document and Process Management</h3>
-                <p>Digital workflows, approvals and document storage.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-box" /></svg>
-                <h3>Company Sites and Portals</h3>
-                <p>Fast, maintainable corporate websites and portals.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-code" /></svg>
-                <h3>Line-of-Business Applications</h3>
-                <p>Custom applications for the tasks your business depends on.</p>
-              </li>
-            </ul>
+            <Head title=".NET Development Capabilities" text="Nine solution types our team delivers regularly." />
+            <Capabilities />
           </div>
         </section>
 
-        {/* 4. Services */}
-        <section className="sec" id="services" aria-labelledby="srv-title">
+        <section className="sec" id="services">
           <div className="wrap">
-            <div className="sec__head">
-              <h2 id="srv-title">.NET Development Services</h2>
-              <p>End-to-end services for every stage of your software lifecycle.</p>
-            </div>
-
+            <Head title=".NET Development Services" text="End-to-end services for every stage of your software lifecycle." />
             <div className="services">
-              <article>
-                <h3>Custom .NET Web Application Development</h3>
-                <p>Responsive, high-performance web applications built with ASP.NET Core.</p>
-                <ul>
-                  <li>ASP.NET Core and Blazor</li>
-                  <li>Secure, scalable architecture</li>
-                  <li>Third-party integrations</li>
-                </ul>
-              </article>
-
-              <article>
-                <h3>.NET Integration &amp; Migration</h3>
-                <p>Connect systems and move legacy software to current .NET versions safely.</p>
-                <ul>
-                  <li>Legacy to .NET migration</li>
-                  <li>Data and API integration</li>
-                  <li>Zero-surprise cutover plans</li>
-                </ul>
-              </article>
-
-              <article>
-                <h3>.NET App Modernization</h3>
-                <p>Refresh aging applications for better speed, security and maintainability.</p>
-                <ul>
-                  <li>Code refactoring</li>
-                  <li>Cloud and microservice readiness</li>
-                  <li>UI and UX upgrades</li>
-                </ul>
-              </article>
-
-              <article>
-                <h3>.NET Consultation &amp; Project Analysis</h3>
-                <p>Expert review of your idea, codebase or architecture before you invest.</p>
-                <ul>
-                  <li>Technical audits</li>
-                  <li>Estimates and roadmaps</li>
-                  <li>Technology recommendations</li>
-                </ul>
-              </article>
-
-              <article>
-                <h3>Custom .NET Desktop Application Development</h3>
-                <p>Powerful Windows applications for internal and customer-facing use.</p>
-                <ul>
-                  <li>WPF and WinForms</li>
-                  <li>Offline-capable apps</li>
-                  <li>Hardware and device support</li>
-                </ul>
-              </article>
-
-              <article>
-                <h3>Custom .NET Mobile Application Development</h3>
-                <p>Cross-platform iOS and Android apps from a single codebase.</p>
-                <ul>
-                  <li>.NET MAUI and Xamarin</li>
-                  <li>Native device features</li>
-                  <li>App store release support</li>
-                </ul>
-              </article>
+              {SERVICES.map(([h, p, list], i) => (
+                <article key={h}>
+                  <span className="services__no">0{i + 1}</span>
+                  <div><h3>{h}</h3><p>{p}</p></div>
+                  <ul data-cycle>{list.map((x) => <li key={x}>{x}</li>)}</ul>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 5. Stats */}
         <section className="stats" aria-label="Company statistics">
-          <div className="wrap">
-            <dl>
-              <div>
-                <dt>Years of Expertise</dt>
-                <dd><span data-count="11">11</span>+</dd>
-              </div>
-
-              <div>
-                <dt>Projects Delivered</dt>
-                <dd><span data-count="91">91</span>+</dd>
-              </div>
-
-              <div>
-                <dt>.NET Developers</dt>
-                <dd><span data-count="10">10</span>+</dd>
-              </div>
-
-              <div>
-                <dt>Senior or Middle-Level Developers</dt>
-                <dd><span data-count="85">85</span>%</dd>
-              </div>
-            </dl>
-          </div>
+          <dl className="wrap" data-cycle>
+            {STATS.map(([label, n, unit]) => <div key={label}><dt>{label}</dt><dd><span data-count={n}>{n}</span>{unit}</dd></div>)}
+          </dl>
         </section>
 
-        {/* 6. Why Choose Us */}
-        <section className="sec" aria-labelledby="why-title">
-          <div className="wrap why">
-            <div className="sec__head">
-              <h2 id="why-title">Why Choose Wellcreator</h2>
-              <p>
-                A delivery partner that is open about process, careful
-                about quality and around after launch.
-              </p>
-            </div>
-
-            <ul className="why__list">
-              <li className="why__big">
-                <svg className="ic"><use href="#i-code" /></svg>
-                <h3>.NET Development Consulting</h3>
-                <p>
-                  Senior engineers help you choose the right architecture,
-                  tools and roadmap before a line of code is written.
-                </p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-users" /></svg>
-                <h3>Staff Augmentation</h3>
-                <p>Add experienced .NET developers to your team quickly.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-chart" /></svg>
-                <h3>Agile Development Methodologies</h3>
-                <p>Short sprints, regular demos and room to change direction.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-check" /></svg>
-                <h3>Quality-Centric Approach</h3>
-                <p>Code reviews and automated and manual testing at every stage.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-shield" /></svg>
-                <h3>Support &amp; Maintenance</h3>
-                <p>Updates, monitoring and fixes after release.</p>
-              </li>
-
-              <li>
-                <svg className="ic"><use href="#i-globe" /></svg>
-                <h3>Transparent Procedure</h3>
-                <p>Clear scope, pricing and progress reports throughout.</p>
-              </li>
+        <section className="sec">
+          <div className="wrap">
+            <Head title="Why Choose Wellcreator" text="A delivery partner that is open about process, careful about quality and around after launch." />
+            <ul className="why__list" data-cycle>
+              {WHY.map(([icon, h, p, live]) => <li key={h}><Ic n={icon} /><h3>{h}</h3><p>{p}</p><Live items={live} /></li>)}
             </ul>
           </div>
         </section>
 
-        {/* 7. Solutions Carousel */}
-        <section className="sec sec--navy" aria-labelledby="sol-title">
+        <section className="sec sec--navy">
           <div className="wrap">
-            <div className="sec__head sec__head--row">
-              <div>
-                <h2 id="sol-title">.NET Development Solutions</h2>
-                <p>Modern architectures built on the .NET ecosystem.</p>
-              </div>
-
-              <div className="car__ctl">
-                <button
-                  className="car__btn"
-                  id="prev"
-                  type="button"
-                  aria-label="Previous solution"
-                >
-                  <svg className="ic flip"><use href="#i-arrow" /></svg>
-                </button>
-
-                <button
-                  className="car__btn"
-                  id="next"
-                  type="button"
-                  aria-label="Next solution"
-                >
-                  <svg className="ic"><use href="#i-arrow" /></svg>
-                </button>
-              </div>
-            </div>
-
-            <div
-              className="car"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label=".NET solutions"
-              tabIndex="0"
-            >
-              <ul className="car__track" id="track" aria-live="polite">
-                <li>
-                  <svg className="ic"><use href="#i-box" /></svg>
-                  <h3>.NET Microservice Development</h3>
-                  <p>Independent, resilient services that scale and deploy separately.</p>
-                </li>
-
-                <li>
-                  <svg className="ic"><use href="#i-cloud" /></svg>
-                  <h3>.NET Cloud Development</h3>
-                  <p>Cloud-native applications for Azure and other major platforms.</p>
-                </li>
-
-                <li>
-                  <svg className="ic"><use href="#i-cpu" /></svg>
-                  <h3>.NET Machine Learning App Development</h3>
-                  <p>Apps that predict, classify and automate using ML.NET and AI services.</p>
-                </li>
-
-                <li>
-                  <svg className="ic"><use href="#i-plug" /></svg>
-                  <h3>.NET Internet of Things App Development</h3>
-                  <p>Connected device software with real-time data and dashboards.</p>
-                </li>
-              </ul>
-            </div>
-
-            <p className="car__status" id="status" aria-hidden="true"></p>
+            <Head title=".NET Development Solutions" text="Modern architectures built on the .NET ecosystem." />
+            <Solutions />
           </div>
         </section>
 
-        {/* 8. Highlight */}
-        <section className="sec" aria-labelledby="hl-title">
+        <section className="sec">
           <div className="wrap hl">
             <div>
-              <h2 id="hl-title">Need a Mobile App Built on .NET?</h2>
-              <p>
-                Reach users on iOS and Android with one shared codebase.
-                Our team plans, designs, builds and launches mobile
-                applications that feel native and integrate with your
-                existing .NET systems.
-              </p>
-
-              <a className="btn" href="#contact">
-                Discuss your app
-                <svg className="ic"><use href="#i-arrow" /></svg>
-              </a>
+              <h2>Need a Mobile App Built on .NET?</h2>
+              <p>Reach users on iOS and Android with one shared codebase. Our team plans, designs, builds and launches mobile applications that feel native and integrate with your existing .NET systems.</p>
+              <a className="btn" href="#contact" onClick={jump("#contact")}>Discuss your app</a>
             </div>
-
-            <div className="hl__art" aria-hidden="true">
-              <div className="phone">
-                <span></span>
-                <i></i><i></i><i></i>
-                <b></b>
-              </div>
-
-              <div className="phone phone--b">
-                <span></span>
-                <i></i><i></i>
-                <b></b>
-              </div>
-            </div>
+            <MobileDemo />
           </div>
         </section>
+
+        {/* <section className="sec sec--tint" id="contact">
+          <div className="wrap contact">
+            <div className="contact__info">
+              <h2>Tell us about your project</h2>
+              <p>Share what you need and we will get back to you.</p>
+              <ul>
+                <li><a href="tel:+447354473871">+44 7354 473871</a></li>
+                <li><a href="mailto:info@wellcreator.com">info@wellcreator.com</a></li>
+                <li>London: 93 Bennetts Castle Lane, Dagenham, England, RM8 3YB</li>
+                <li>Lahore: Office # 1 G-Floor Building #43, Street # 9 Shama Road</li>
+              </ul>
+            </div>
+            <ContactForm />
+          </div>
+        </section> */}
       </main>
     </div>
-    </div>
   );
-};
-
-export default DotNetDevelopment;
+}
