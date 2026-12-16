@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./Portfolio.scss";
 
@@ -64,7 +63,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/clients/PLAT_LOGO-removebg-preview.png",
     imageFit: "contain",
-    link:""
+    link: "",
   },
   {
     id: 9,
@@ -160,7 +159,7 @@ const projects = [
     image:
       "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000",
     imageFit: "cover",
-    className:"mob-apps",
+    className: "mob-apps",
   },
   {
     id: 22,
@@ -169,8 +168,7 @@ const projects = [
     image:
       "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1000",
     imageFit: "cover",
-    className:"mob-apps",
-
+    className: "mob-apps",
   },
 
   // ---------- UNITY GAMES ----------
@@ -181,7 +179,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/snipper.png",
     imageFit: "cover",
-    className:"sniper-shooter",
+    className: "sniper-shooter",
   },
   {
     id: 24,
@@ -191,7 +189,6 @@ const projects = [
       "https://wellcreator.com/asessts/images/unity-development/coin_pirates.png",
     imageFit: "cover",
     className: "pirates-game",
-
   },
   {
     id: 25,
@@ -200,8 +197,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/zombies.jpg",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 26,
@@ -210,8 +206,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/coin_mania.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 27,
@@ -220,8 +215,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/halloween.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 28,
@@ -230,8 +224,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/coin_mania_zra.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 29,
@@ -240,8 +233,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/Gun%20Games%203D%20Battle.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 30,
@@ -250,8 +242,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/Zombie%20Shooting%20Games%20offline.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 31,
@@ -260,8 +251,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/Fps%20Fire%20Battleground%20Survival.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 32,
@@ -270,8 +260,7 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/Counter%20terrorist%20strike%203D.png",
     imageFit: "cover",
-        className:"sniper-shooter",
-
+    className: "sniper-shooter",
   },
   {
     id: 33,
@@ -280,8 +269,115 @@ const projects = [
     image:
       "https://wellcreator.com/asessts/images/unity-development/Commando%20Missions%20Game%20offline.png",
     imageFit: "cover",
-        className:"sniper-shooter",
+    className: "sniper-shooter",
+  },
+  {
+    id: 33,
+    title: "AutoDeals Pakistan",
+    category: "apps",
+    image: "https://wellcreator.com/asessts/images/clients/autodeals.png",
+    imageFit: "contain",
+  },
+  {
+    id: 34,
+    title: "MyAuctionSheet",
+    category: "apps",
+    image: "https://wellcreator.com/asessts/images/clients/myauctionsheet.png",
+    imageFit: "contain",
+  },
+  {
+    id: 35,
+    title: "CityBook",
+    category: "apps",
+    image: "https://wellcreator.com/asessts/images/clients/citybook.jpeg",
+    imageFit: "contain",
+  },
 
+  // ---------- PRODUCTS ----------
+  {
+    id: 36,
+    title: "POS System",
+    category: "products",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000",
+    imageFit: "cover",
+    className: "wc-product-pos",
+  },
+  {
+    id: 37,
+    title: "HRM System",
+    category: "products",
+    image:
+      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1000",
+    imageFit: "cover",
+    className: "wc-product-hrm",
+  },
+  {
+    id: 38,
+    title: "Mystery Shopping",
+    category: "products",
+    image: "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=1000",
+    imageFit: "cover",
+    className: "wc-product-mystery",
+  },
+  {
+    id: 39,
+    title: "Chirag",
+    category: "products",
+    image:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1000",
+    imageFit: "cover",
+    className: "wc-product-chirag",
+  },
+  {
+    id: 40,
+    title: "Booking System",
+    category: "products",
+    image:
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000",
+    imageFit: "cover",
+    className: "wc-product-booking",
+  },
+  {
+    id: 41,
+    title: "Host Scope",
+    category: "products",
+    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1000",
+    imageFit: "cover",
+    className: "wc-product-host",
+  },
+  {
+    id: 42,
+    title: "LMS",
+    category: "products",
+    image:
+      "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=1000",
+    imageFit: "cover",
+    className: "wc-product-lms",
+  },
+  {
+    id: 43,
+    title: "Queue Management",
+    category: "products",
+    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1000",
+    imageFit: "cover",
+    className: "wc-product-queue",
+  },
+  {
+    id: 44,
+    title: "Z+ Scope",
+    category: "products",
+    image:
+      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000",
+    imageFit: "cover",
+    className: "wc-product-zscope",
+  },
+  {
+    id: 45,
+    title: "IVR System",
+    category: "products",
+    image: "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1000",
+    imageFit: "cover",
+    className: "wc-product-ivr",
   },
 ];
 
@@ -294,6 +390,7 @@ const filters = [
   { label: "Websites", value: "websites" },
   { label: "Games", value: "games" },
   { label: "Apps", value: "apps" },
+  { label: "Products", value: "products" },
 ];
 
 // =========================================
@@ -306,9 +403,7 @@ export default function Portfolio() {
   const filteredProjects =
     activeFilter === "all"
       ? projects
-      : projects.filter(
-          (project) => project.category === activeFilter
-        );
+      : projects.filter((project) => project.category === activeFilter);
 
   const getCount = (category) =>
     category === "all"
@@ -317,152 +412,140 @@ export default function Portfolio() {
 
   return (
     <div className="wc-portfolio">
+      <main className="wc-portfolio">
+        {/* HERO SECTION */}
+        <section className="wc-hero">
+          <div className="wc-container">
+            <p className="wc-label">Our Work</p>
 
-    <main className="wc-portfolio">
+            <h1>
+              Turning <em>Ideas</em> Into <em>Digital</em> Experiences
+            </h1>
 
-      {/* HERO SECTION */}
-      <section className="wc-hero">
-        <span className="wc-deco wc-deco--a" aria-hidden="true" />
-        <span className="wc-deco wc-deco--b" aria-hidden="true" />
-
-        <div className="wc-container">
-          <p className="wc-label">Our Work</p>
-
-          <h1>
-            Turning <em>Ideas</em> Into <em>Digital</em> Experiences
-          </h1>
-
-          <p className="wc-lead">
-            From high-performing websites and intelligent business platforms
-            to immersive mobile apps and engaging games, we create digital
-            experiences that bring ideas to life.
-          </p>
-
-          <ul className="wc-stats">
-            <li>
-              <strong>50+</strong>
-              <span>Projects Delivered</span>
-            </li>
-
-            <li>
-              <strong>30+</strong>
-              <span>Happy Clients</span>
-            </li>
-
-            <li>
-              <strong>15+</strong>
-              <span>Industries Served</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* PORTFOLIO HEADING */}
-      <section className="wc-portfolio-heading">
-        <div className="wc-container">
-          <p className="wc-label">Explore Our Work</p>
-
-          <h2>
-            Our <em>Portfolio</em>
-          </h2>
-
-          <p>
-            A showcase of digital solutions, creative development, and
-            technology-driven experiences built to make an impact.
-          </p>
-        </div>
-      </section>
-
-      {/* PROJECTS SECTION */}
-      <section
-        className="wc-section wc-section--tint"
-        id="projects"
-        aria-labelledby="all-title"
-      >
-        <div className="wc-container">
-
-          <h2 id="all-title" className="wc-title">
-            All Projects
-          </h2>
-
-          {/* FILTERS */}
-          <div
-            className="wc-filters"
-            role="group"
-            aria-label="Filter projects by category"
-          >
-            {filters.map((filter) => (
-              <button
-                key={filter.value}
-                type="button"
-                className={`wc-filter ${
-                  activeFilter === filter.value ? "is-active" : ""
-                }`}
-                onClick={() => setActiveFilter(filter.value)}
-                aria-pressed={activeFilter === filter.value}
-              >
-                {filter.label}
-                <b>{getCount(filter.value)}</b>
-              </button>
-            ))}
-          </div>
-          
-<div className="wc-grid">
-  {filteredProjects.map((project, index) => (
-    <article className="wc-card" key={project.id}>
-<div className={`wc-card__img ${project.className || ""}`}>
-          <img
-          src={project.image}
-          alt={project.title}
-          loading="lazy"
-          className={project.imageFit === "contain" ? "wc-card__logo" : ""}
-        />
-      </div>
-
-      <div className="wc-card__info">
-        <h3>{project.title}</h3>
-        <span>↗</span>
-      </div>
-    </article>
-  ))}
-</div>
-
-
-          {/* EMPTY STATE */}
-          {filteredProjects.length === 0 && (
-            <p className="wc-empty">
-              No projects found in this category.
+            <p className="wc-lead">
+              From high-performing websites and intelligent business platforms
+              to immersive mobile apps and engaging games, we create digital
+              experiences that bring ideas to life.
             </p>
-          )}
 
-        </div>
-      </section>
+            <ul className="wc-stats">
+              <li>
+                <strong>50+</strong>
+                <span>Projects Delivered</span>
+              </li>
 
-      {/* CTA SECTION */}
-      <section className="wc-cta" id="contact">
-        <div className="wc-container">
-          <p className="wc-cta-label">Let's Work Together</p>
+              <li>
+                <strong>30+</strong>
+                <span>Happy Clients</span>
+              </li>
 
-          <h2>
-            Have a Project in <em>Mind?</em>
-          </h2>
+              <li>
+                <strong>15+</strong>
+                <span>Industries Served</span>
+              </li>
+            </ul>
+          </div>
+        </section>
 
-          <p>
-            Let's turn your ideas into powerful digital experiences. Our team
-            is ready to help you build something amazing.
-          </p>
+        {/* PORTFOLIO HEADING */}
+        <section className="wc-portfolio-heading">
+          <div className="wc-container">
+            <p className="wc-label">Explore Our Work</p>
 
-          <a
-            className="wc-btn"
-            href="https://wellcreator.com/contact-us"
-          >
-            Start Your Project
-            <span aria-hidden="true"> →</span>
-          </a>
-        </div>
-      </section>
+            <h2>
+              Our <em>Portfolio</em>
+            </h2>
 
-    </main>
+            <p>
+              A showcase of digital solutions, creative development, and
+              technology-driven experiences built to make an impact.
+            </p>
+          </div>
+        </section>
+
+        {/* PROJECTS SECTION */}
+        <section
+          className="wc-section wc-section--tint"
+          id="projects"
+          aria-labelledby="all-title"
+        >
+          <div className="wc-container">
+            <h2 id="all-title" className="wc-title">
+              All Projects
+            </h2>
+
+            {/* FILTERS */}
+            <div
+              className="wc-filters"
+              role="group"
+              aria-label="Filter projects by category"
+            >
+              {filters.map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  className={`wc-filter ${
+                    activeFilter === filter.value ? "is-active" : ""
+                  }`}
+                  onClick={() => setActiveFilter(filter.value)}
+                  aria-pressed={activeFilter === filter.value}
+                >
+                  {filter.label}
+                  <b>{getCount(filter.value)}</b>
+                </button>
+              ))}
+            </div>
+
+            <div className="wc-grid">
+              {filteredProjects.map((project, index) => (
+                <article className="wc-card" key={project.id}>
+                  <div className={`wc-card__img ${project.className || ""}`}>
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      className={
+                        project.imageFit === "contain" ? "wc-card__logo" : ""
+                      }
+                    />
+                  </div>
+
+                  <div className="wc-card__info">
+                    <h3>{project.title}</h3>
+                    <span>↗</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* EMPTY STATE */}
+            {filteredProjects.length === 0 && (
+              <p className="wc-empty">No projects found in this category.</p>
+            )}
+          </div>
+        </section>
+
+        {/* CTA SECTION */}
+        <section className="wc-cta" id="contact">
+          <div className="wc-container">
+            <p className="wc-cta-label">Let's Work Together</p>
+
+            <h2>
+              Have a Project in <em>Mind?</em>
+            </h2>
+
+            <p>
+              Let's turn your ideas into powerful digital experiences. Our team
+              is ready to help you build something amazing.
+            </p>
+
+            <a className="wc-btn" href="https://wellcreator.com/contact-us">
+              Start Your Project
+              <span aria-hidden="true"> →</span>
+            </a>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

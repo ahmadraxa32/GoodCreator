@@ -498,30 +498,6 @@
     color: #fff;
     text-align: center;
 
-    &::before {
-      position: absolute;
-      top: -120px;
-      right: -100px;
-      width: 320px;
-      height: 320px;
-      border: 44px solid rgba(201, 35, 80, 0.22);
-      border-radius: 50%;
-      content: "";
-      pointer-events: none;
-    }
-
-    &::after {
-      position: absolute;
-      bottom: -100px;
-      left: -100px;
-      width: 200px;
-      height: 200px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
-      content: "";
-      pointer-events: none;
-    }
-
     .wc-container {
       position: relative;
       z-index: 1;
