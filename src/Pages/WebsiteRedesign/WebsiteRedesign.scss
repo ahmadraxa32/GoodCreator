@@ -1,5 +1,6 @@
 // WellCreator, Website Redesign Services page
 // Everything is scoped under .website-redesign. Fonts (Bricolage Grotesque, DM Sans) are expected to be loaded globally.
+// This single file replaces WebsiteRedesign.scss AND the separate overrides file.
 
 $navy: #1e2347;
 $navy2: #3a4274;
@@ -3762,9 +3763,6 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         border-radius: 0 0 20px 20px;
       }
     }
-    &--tablet .wr-dev__home,
-    &--mobile .wr-dev__home {
-    }
   }
 
   /* ---------- fluid website shown inside every device ---------- */
@@ -4363,7 +4361,10 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
   }
 }
-// Import AFTER WebsiteRedesign.scss. Everything stays scoped to .website-redesign.
+
+/* =====================================================================
+   Merged overrides (previously the separate overrides file)
+   ===================================================================== */
 .website-redesign {
   .wr-head p,
   .svc__card p,
@@ -4463,5 +4464,102 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     .hero__cta .btn {
       width: 100%;
     }
+  }
+}
+
+/* =====================================================================
+   Fill pass: removes empty space inside mocks and panels.
+   Design, colours and content are unchanged.
+   ===================================================================== */
+.website-redesign {
+  /* website mocks stretch so the browser window is full, not half empty */
+  .browser .site {
+    display: flex;
+    flex-direction: column;
+  }
+  .browser .site__nav,
+  .browser .site__hero {
+    flex: 0 0 auto;
+  }
+  .browser .site__cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+  .browser .site:is([data-stage="0"], [data-stage="1"], [data-stage="2"]) .site__cards {
+    display: flex;
+    flex-direction: column;
+    > div {
+      flex: 1 1 0;
+      margin-bottom: 6px;
+    }
+  }
+  .browser .site:is([data-stage="3"], [data-stage="4"], [data-stage="wire"]) .site__cards {
+    grid-auto-rows: 1fr;
+    > div {
+      justify-content: space-between;
+      b {
+        flex: 1;
+        height: auto;
+        min-height: 30px;
+      }
+    }
+  }
+
+  /* studio: the canvas follows the height of the notes panel */
+  .studio {
+    align-items: stretch;
+  }
+  .studio__canvas {
+    display: flex;
+    flex-direction: column;
+    .browser {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .browser .site {
+      flex: 1;
+      height: auto;
+      min-height: 300px;
+    }
+  }
+  .st {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* architecture: preview is as tall as its content */
+  .arch__preview {
+    min-height: 0;
+  }
+  .arch__meta {
+    align-items: start;
+  }
+
+  /* conversion: old layout mock fills its frame */
+  .cvb {
+    display: flex;
+    flex-direction: column;
+    &__text {
+      flex: 0 0 auto;
+    }
+    &__form {
+      flex: 1;
+      grid-auto-rows: 1fr;
+    }
+  }
+
+  /* workspace and simulator canvases fill their row */
+  .ws__canvas {
+    align-self: stretch;
+  }
+  .wr-rsim__stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .wr-rsim__inner {
+    flex: 1;
   }
 }

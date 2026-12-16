@@ -1241,7 +1241,9 @@ function ArchPanel({ idx }) {
   const bp = useCycle(4, 1200);
   const r = n / f.c.length;
   const head = idx > 0 || r > 0.5;
-  const cards = idx > 1 || (idx === 1 && r > 0.5);
+  // filled: the card row now appears on every file once the header has rendered,
+  // so the preview box is never left half empty
+  const cards = idx > 0 || r > 0.75;
   const styled = idx === 2 && r > 0.5;
   return (
     <div className="arch">

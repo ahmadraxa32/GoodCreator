@@ -11,6 +11,7 @@ import {
   GlassWater,
   LayoutDashboard,
   Minus,
+  SlidersHorizontal,
   Nfc,
   Package,
   Plus,
@@ -46,7 +47,7 @@ const TIME = [2500, 800, 800, 1100, 1300, 1400, 1500, 900, 4500];
 const NAV = [
   ["Dashboard", LayoutDashboard],
   ["Sales", ShoppingCart],
-  ["Products", Package],
+  ["Inventory", Package],
   ["Customers", Users],
   ["Reports", BarChart3],
   ["Settings", Settings],
@@ -77,25 +78,63 @@ const HUES = [
   "#e8590c",
 ];
 // Sample units already sold, in MENU order. Every report is worked out from these plus live sales.
+const GROUPS = [
+  "Drinks",
+  "Drinks",
+  "Drinks",
+  "Bakery",
+  "Bakery",
+  "Bakery",
+  "Meals",
+  "Meals",
+  "Meals",
+];
 const BASE = {
   Today: [14, 11, 6, 9, 8, 5, 4, 7, 3],
-  Week: [92, 81, 40, 63, 55, 37, 33, 49, 22],
+  Yesterday: [12, 10, 7, 8, 6, 5, 3, 6, 2],
+  "This week": [92, 81, 40, 63, 55, 37, 33, 49, 22],
+  "This month": [380, 330, 170, 260, 230, 150, 140, 200, 95],
 };
-const BASE_ORDERS = { Today: 42, Week: 290 };
+const BASE_ORDERS = {
+  Today: 42,
+  Yesterday: 38,
+  "This week": 290,
+  "This month": 1180,
+};
+const EARLIER = [52400, 61800, 48900, 70300, 66100, 58200]; // the six days before today, incl. tax
+const START_STOCK = [24, 9, 30, 15, 6, 12, 20, 5, 18];
+const LOW = 8;
 function summary(range, sales) {
-  const units = BASE[range].map(
-    (n, i) =>
-      n +
-      sales.reduce((s, x) => s + (x.lines.find((l) => l.i === i)?.q || 0), 0),
-  );
-  const before = BASE[range].reduce((s, n, i) => s + n * MENU[i][1], 0);
-  const revenue =
-    Math.round(before * 1.16) + sales.reduce((s, x) => s + x.total, 0);
+  const sold = (i) =>
+    sales.reduce((s, x) => s + (x.lines.find((l) => l.i === i)?.q || 0), 0);
+  const units = BASE[range].map((n, i) => n + sold(i));
+  const baseGross = BASE[range].reduce((s, n, i) => s + n * MENU[i][1], 0);
+  const baseDisc = Math.round(baseGross * 0.02);
+  const gross =
+    baseGross +
+    sales.reduce(
+      (s, x) => s + x.lines.reduce((a, l) => a + l.price * l.q, 0),
+      0,
+    );
+  const discounts = baseDisc + sales.reduce((s, x) => s + (x.discount || 0), 0);
+  const tax =
+    Math.round((baseGross - baseDisc) * 0.16) +
+    sales.reduce((s, x) => s + (x.tax || 0), 0);
+  const net = gross - discounts;
   const best = units
     .map((q, i) => [MENU[i][0], q])
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
-  return { units, revenue, best, orders: BASE_ORDERS[range] + sales.length };
+  return {
+    units,
+    gross,
+    discounts,
+    net,
+    tax,
+    revenue: net + tax,
+    best,
+    orders: BASE_ORDERS[range] + sales.length,
+  };
 }
 const newNo = () => `WC-${String(Date.now()).slice(-6)}`;
 const rs = (n) => `Rs ${n.toLocaleString("en-PK")}`;
@@ -114,7 +153,7 @@ function PosHardware({ onSale }) {
   const [no, setNo] = useState(newNo);
   const [history, setHistory] = useState([]);
   const [receipt, setReceipt] = useState(null);
-  const [stock, setStock] = useState(() => MENU.map(() => 24));
+  const [stock, setStock] = useState(START_STOCK);
   const [points, setPoints] = useState([120, 340, 210]);
   const [person, setPerson] = useState(0);
   const [opt, setOpt] = useState({
@@ -124,6 +163,12 @@ function PosHardware({ onSale }) {
   });
   const [query, setQuery] = useState("");
   const [range, setRange] = useState("Today");
+  const [repTab, setRepTab] = useState("Summary");
+  const [invTab, setInvTab] = useState("Stock");
+  const [find, setFind] = useState("");
+  const [lowOnly, setLowOnly] = useState(false);
+  const [adjust, setAdjust] = useState(false);
+  const [moves, setMoves] = useState([]);
   const sold = useRef("");
   const pulse = useTick(1800);
 
@@ -176,10 +221,23 @@ function PosHardware({ onSale }) {
     const name = person
       ? PEOPLE[person]
       : GUESTS[history.length % GUESTS.length];
-    onSale?.({ no, total, lines, name });
-    setHistory((h) => [{ no, total, lines, name }, ...h].slice(0, 500));
+    onSale?.({ no, total, lines, name, discount, tax });
+    setHistory((h) =>
+      [{ no, total, lines, name, discount, tax }, ...h].slice(0, 500),
+    );
     setStock((s) =>
-      s.map((n, i) => n - (lines.find((l) => l.i === i)?.q || 0)),
+      s.map((n, i) => Math.max(0, n - (lines.find((l) => l.i === i)?.q || 0))),
+    );
+    setMoves((m) =>
+      [
+        ...lines.map((l) => ({
+          type: "Sale",
+          item: l.name,
+          qty: -l.q,
+          ref: no,
+        })),
+        ...m,
+      ].slice(0, 40),
     );
     if (person)
       setPoints((p) =>
@@ -237,6 +295,97 @@ function PosHardware({ onSale }) {
       })}
     </div>
   );
+  const fmt = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  // num = indexes of right-aligned number columns
+  const table = (num, cols, rows, foot) => {
+    const w = { 3: [40, 26, 34], 4: [34, 24, 16, 26], 5: [27, 14, 17, 16, 26] }[
+      cols.length
+    ];
+    const cls = (i) => (num.includes(i) ? "num" : undefined);
+    return (
+      <div className="hw-card-box hw-table">
+        <div className="hw-scroll">
+          <table>
+            <colgroup>
+              {w.map((x, i) => (
+                <col key={i} style={{ width: `${x}%` }} />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                {cols.map((c, i) => (
+                  <th key={c} className={cls(i)}>
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  {r.map((c, x) => (
+                    <td key={x} className={cls(x)}>
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            {foot && (
+              <tfoot>
+                <tr>
+                  {foot.map((c, x) => (
+                    <td key={x} className={cls(x)}>
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
+      </div>
+    );
+  };
+  const lowCount = stock.filter((n) => n <= LOW).length;
+  const stockValue = stock.reduce((s, n, i) => s + n * MENU[i][1], 0);
+  const days = [...EARLIER, day.revenue];
+  const tabs = (list, value, set) => (
+    <div className="hw-subtabs">
+      {list.map((x) => (
+        <button
+          type="button"
+          key={x}
+          className={x === value ? "on" : ""}
+          onClick={() => set(x)}
+        >
+          {x}
+        </button>
+      ))}
+    </div>
+  );
+  const adjustStock = (i, d) => {
+    setStock((s) => s.map((n, x) => (x === i ? Math.max(0, n + d) : n)));
+    setMoves((m) =>
+      [
+        { type: "Adjustment", item: MENU[i][0], qty: d, ref: "ADJ" },
+        ...m,
+      ].slice(0, 40),
+    );
+  };
+  const find2 = find.toLowerCase();
+  const shownItems = MENU.map((m, i) => i).filter(
+    (i) =>
+      (!lowOnly || stock[i] <= LOW) &&
+      (MENU[i][0].toLowerCase().includes(find2) ||
+        `wc-${100 + i}`.includes(find2)),
+  );
+
   const lcd =
     step < 4
       ? "Welcome"
@@ -357,26 +506,130 @@ function PosHardware({ onSale }) {
         </div>
       </div>
     ),
-    Products: (
-      <div className="hw-card-box hw-list">
-        {MENU.map(([name, price, Icon], i) => (
-          <div className="hw-row" key={name}>
-            <span>
-              <Icon color={HUES[i]} /> {name}
-            </span>
-            <span>{rs(price)}</span>
-            <span>{stock[i]} in stock</span>
+    Inventory: (
+      <>
+        <div className="hw-subtabs">
+          {["Stock", "Movements"].map((x) => (
             <button
               type="button"
-              onClick={() =>
-                setStock((s) => s.map((n, x) => (x === i ? n + 10 : n)))
-              }
+              key={x}
+              className={x === invTab ? "on" : ""}
+              onClick={() => setInvTab(x)}
             >
-              Restock
+              {x}
             </button>
+          ))}
+          <small className="hw-grow">
+            {MENU.length} products · <i className="st-low">{lowCount} low</i> ·
+            value {rs(stockValue)}
+          </small>
+        </div>
+        {invTab === "Stock" ? (
+          <>
+            <div className="hw-tools">
+              <label>
+                <Search />
+                <input
+                  aria-label="Search name or SKU"
+                  placeholder="Search name, SKU or scan a barcode"
+                  value={find}
+                  onChange={(e) => setFind(e.target.value)}
+                />
+              </label>
+              <label className="hw-check">
+                <input
+                  type="checkbox"
+                  checked={lowOnly}
+                  onChange={(e) => setLowOnly(e.target.checked)}
+                />
+                Low stock only
+              </label>
+              <button
+                type="button"
+                className={`hw-adjust ${adjust ? "on" : ""}`}
+                onClick={() => setAdjust(!adjust)}
+              >
+                <SlidersHorizontal />
+                Adjust
+              </button>
+            </div>
+            {shownItems.length ? (
+              table(
+                [3, 4],
+                [
+                  "Product",
+                  "SKU",
+                  "Category",
+                  "On hand",
+                  adjust ? "Adjust" : "Status",
+                ],
+                shownItems.map((i) => {
+                  const Icon = MENU[i][2];
+                  const st =
+                    stock[i] === 0
+                      ? ["Out", "st-out"]
+                      : stock[i] <= LOW
+                        ? ["Low", "st-low"]
+                        : ["In stock", "st-ok"];
+                  return [
+                    <>
+                      <Icon color={HUES[i]} /> {MENU[i][0]}
+                    </>,
+                    `WC-${100 + i}`,
+                    GROUPS[i],
+                    <b>{stock[i]}</b>,
+                    adjust ? (
+                      <span className="hw-qty">
+                        <button
+                          type="button"
+                          aria-label="Remove 5"
+                          onClick={() => adjustStock(i, -5)}
+                        >
+                          <Minus />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Add 5"
+                          onClick={() => adjustStock(i, 5)}
+                        >
+                          <Plus />
+                        </button>
+                      </span>
+                    ) : (
+                      <em className={st[1]}>{st[0]}</em>
+                    ),
+                  ];
+                }),
+              )
+            ) : (
+              <div className="hw-card-box hw-empty">
+                <b>No stock found</b>
+                <small>Try another name or clear Low stock only.</small>
+              </div>
+            )}
+          </>
+        ) : moves.length ? (
+          table(
+            [2],
+            ["Item", "Type", "Qty", "Ref"],
+            moves
+              .slice(0, 12)
+              .map((m) => [
+                m.item,
+                m.type,
+                <b className={m.qty < 0 ? "st-out" : "st-ok"}>
+                  {m.qty > 0 ? `+${m.qty}` : m.qty}
+                </b>,
+                m.ref,
+              ]),
+          )
+        ) : (
+          <div className="hw-card-box hw-empty">
+            <b>No movements yet</b>
+            <small>Sales and adjustments appear here.</small>
           </div>
-        ))}
-      </div>
+        )}
+      </>
     ),
     Customers: (
       <div className="hw-card-box hw-list">
@@ -398,8 +651,11 @@ function PosHardware({ onSale }) {
     ),
     Reports: (
       <>
+        <small className="hw-date">
+          {fmt} · amounts in PKR · voided sales excluded
+        </small>
         <div className="hw-tabs">
-          {["Today", "Week"].map((r) => (
+          {["Today", "Yesterday", "This week", "This month"].map((r) => (
             <button
               type="button"
               key={r}
@@ -409,39 +665,91 @@ function PosHardware({ onSale }) {
               {r}
             </button>
           ))}
-          <b>{rs(report.revenue)}</b>
         </div>
-        <div className="hw-split">
-          <div className="hw-card-box">
-            <b>Units sold by product</b>
-            <div className="hw-units">
-              {report.units.map((q, i) => {
-                const Icon = MENU[i][2];
-                return (
-                  <span key={i} title={`${MENU[i][0]}: ${q}`}>
-                    <small>{q}</small>
-                    <i
-                      style={{
-                        height: `${(q / Math.max(...report.units)) * 70}%`,
-                        background: HUES[i],
-                      }}
-                    />
-                    <Icon color={HUES[i]} />
-                  </span>
-                );
-              })}
+        {tabs(["Summary", "By item", "By category"], repTab, setRepTab)}
+        {repTab === "Summary" && (
+          <>
+            <div className="hw-kpis">
+              {[
+                ["Gross sales", rs(report.gross), "Before discounts"],
+                ["Discounts", rs(report.discounts), "Offers applied"],
+                ["Net sales", rs(report.net), "After discounts, excl. tax"],
+                ["Tax collected", rs(report.tax), "Sales tax 16%"],
+                ["Returns", rs(0), "0 returns"],
+                ["Net after returns", rs(report.revenue), "Sales incl. tax"],
+                ["Orders", report.orders, "Completed"],
+                [
+                  "Average basket",
+                  rs(Math.round(report.revenue / report.orders)),
+                  "Per order",
+                ],
+              ].map(([k, v, h]) => (
+                <div className="hw-kpi" key={k}>
+                  <small>{k}</small>
+                  <b>{v}</b>
+                  <small>{h}</small>
+                </div>
+              ))}
             </div>
-          </div>
-          <div className="hw-card-box">
-            <b>Best sellers</b>
-            {report.best.map(([n, q]) => (
-              <div className="hw-row" key={n}>
-                <span>{n}</span>
-                <b>{q} sold</b>
+            <div className="hw-card-box">
+              <b>Sales by day</b>
+              <small>Completed sales incl. tax, by business date.</small>
+              <div className="hw-days">
+                {days.map((v, i) => {
+                  const d = new Date();
+                  d.setDate(d.getDate() - (days.length - 1 - i));
+                  return (
+                    <span key={i} title={rs(v)}>
+                      <small>{Math.round(v / 1000)}k</small>
+                      <i
+                        className={i && v < days[i - 1] ? "down" : "up"}
+                        style={{ height: `${(v / Math.max(...days)) * 70}%` }}
+                      />
+                      <small>
+                        {d.toLocaleDateString("en-GB", { weekday: "short" })}
+                      </small>
+                    </span>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          </>
+        )}
+        {repTab === "By item" &&
+          table(
+            [1, 2],
+            ["Item", "Qty", "Sales"],
+            MENU.map((m, i) => i)
+              .sort((a, b) => report.units[b] - report.units[a])
+              .map((i) => [
+                MENU[i][0],
+                report.units[i],
+                rs(report.units[i] * MENU[i][1]),
+              ]),
+            [
+              "Total",
+              report.units.reduce((a, b) => a + b, 0),
+              rs(report.gross),
+            ],
+          )}
+        {repTab === "By category" &&
+          table(
+            [1, 2],
+            ["Category", "Qty", "Sales"],
+            ["Drinks", "Bakery", "Meals"].map((c) => {
+              const ids = MENU.map((m, i) => i).filter((i) => GROUPS[i] === c);
+              return [
+                c,
+                ids.reduce((s, i) => s + report.units[i], 0),
+                rs(ids.reduce((s, i) => s + report.units[i] * MENU[i][1], 0)),
+              ];
+            }),
+            [
+              "Total",
+              report.units.reduce((a, b) => a + b, 0),
+              rs(report.gross),
+            ],
+          )}
       </>
     ),
     Settings: (
@@ -539,10 +847,9 @@ function PosHardware({ onSale }) {
               {receipt && (
                 <>
                   <div className="hw-receipt-brand">
-                    <div className="hw-receipt-logo">W</div>
+                    <div className="hw-receipt-logo">POS</div>
                     <div>
-                      <b>WELLCREATOR</b>
-                      <small>POINT OF SALE</small>
+                      <b>POINT OF SALE</b>
                     </div>
                   </div>
                   <span className="hw-receipt-address">Lahore, Pakistan</span>
@@ -1454,15 +1761,7 @@ export default function WellCreatorPOS() {
           <Features />
         </div>
       </section>
-      <section>
-        <div className="wc-pos-container">
-          <Heading
-            title="Made for your type of business"
-            text="One system for many kinds of counter."
-          />
-          <Types />
-        </div>
-      </section>
+
       <section>
         <div className="wc-pos-container">
           <Heading
