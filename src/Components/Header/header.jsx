@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
@@ -6,10 +5,12 @@ import {
   Store,
   ChevronDown,
   ArrowUpRight,
+  Network,
   Code2,
   RefreshCcw,
   Layers3,
   Users,
+  BriefcaseBusiness, // HRM icon
   Search,
   Rocket,
   CalendarDays,
@@ -22,7 +23,6 @@ import {
   Wrench,
   MonitorCog,
 } from "lucide-react";
-
 import "./header.scss";
 
 const services = [
@@ -32,8 +32,16 @@ const services = [
     links: [
       { name: "Hire a Developer", path: "/hire-a-devloper", icon: Users },
       { name: ".NET Development", path: "/dotNetDev", icon: Code2 },
-      { name: "Full Cycle Development", path: "/full-cycle-development", icon: Rocket },
-      { name: "Shopify Development", path: "/shopify-development", icon: ShoppingBag },
+      {
+        name: "Full Cycle Development",
+        path: "/full-cycle-development",
+        icon: Rocket,
+      },
+      {
+        name: "Shopify Development",
+        path: "/shopify-development",
+        icon: ShoppingBag,
+      },
       { name: "UI/UX Design", path: "/uiux-devlopment", icon: PanelsTopLeft },
       { name: "Mystery Shopping", path: "/mystery-shopping", icon: Store },
       { name: "POS Development", path: "/pos", icon: ShoppingCart },
@@ -43,10 +51,23 @@ const services = [
     title: "Modernization",
     description: "Modernize your existing technology",
     links: [
-      { name: "App Modernization", path: "/app-modernization", icon: RefreshCcw },
+      {
+        name: "App Modernization",
+        path: "/app-modernization",
+        icon: RefreshCcw,
+      },
       { name: "Discovery Phase", path: "/discovery-phase", icon: Search },
       { name: "Web Maintenance", path: "/web-maintenance", icon: Wrench },
-      { name: "Website Redesign", path: "/website-redesign", icon: PanelsTopLeft },
+      {
+        name: "Website Redesign",
+        path: "/website-redesign",
+        icon: PanelsTopLeft,
+      },
+      {
+        name: "Network Solutions",
+        path: "/network",
+        icon: Network,
+      },
     ],
   },
   {
@@ -58,6 +79,11 @@ const services = [
       { name: "Referral Program", path: "/refferal", icon: Globe },
       { name: "IT Consulting", path: "/it-consulting", icon: MonitorCog },
       { name: "MVP Development", path: "/mvp-development", icon: Rocket },
+      {
+        name: "HRM Software",
+        path: "/hrm",
+        icon: BriefcaseBusiness,
+      },
     ],
   },
 ];
@@ -78,7 +104,6 @@ const Header = () => {
   return (
     <header className="wc-header">
       <div className="wc-header__container">
-
         {/* BRAND */}
         <Link to="/" className="wc-header__brand" onClick={closeMenu}>
           <span className="wc-header__logo">W</span>
@@ -93,7 +118,6 @@ const Header = () => {
 
         {/* NAVIGATION */}
         <nav className={`wc-header__nav ${menuOpen ? "is-open" : ""}`}>
-
           <NavLink to="/" end onClick={closeMenu}>
             Home
           </NavLink>
@@ -125,7 +149,6 @@ const Header = () => {
             {/* MEGA MENU */}
             <div className="wc-header__mega-menu">
               <div className="wc-header__mega-inner">
-
                 {/* INTRO */}
                 <div className="wc-header__mega-intro">
                   <span className="wc-header__eyebrow">
@@ -142,8 +165,8 @@ const Header = () => {
                   </h3>
 
                   <p>
-                    From innovative ideas to powerful digital products,
-                    we build technology that creates measurable growth.
+                    From innovative ideas to powerful digital products, we build
+                    technology that creates measurable growth.
                   </p>
 
                   <Link
@@ -164,10 +187,7 @@ const Header = () => {
                 {/* SERVICE COLUMNS */}
                 <div className="wc-header__mega-columns">
                   {services.map((group, index) => (
-                    <div
-                      className="wc-header__mega-column"
-                      key={group.title}
-                    >
+                    <div className="wc-header__mega-column" key={group.title}>
                       <div className="wc-header__column-heading">
                         <span className="wc-header__column-number">
                           0{index + 1}
@@ -205,7 +225,6 @@ const Header = () => {
                     </div>
                   ))}
                 </div>
-
               </div>
             </div>
           </div>
@@ -229,11 +248,7 @@ const Header = () => {
         </nav>
 
         {/* DESKTOP CTA */}
-        <Link
-          to="/bookings"
-          className="wc-header__cta"
-          onClick={closeMenu}
-        >
+        <Link to="/bookings" className="wc-header__cta" onClick={closeMenu}>
           Let's Talk
           <ArrowUpRight size={18} />
         </Link>
@@ -251,7 +266,6 @@ const Header = () => {
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-
       </div>
     </header>
   );

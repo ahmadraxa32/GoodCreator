@@ -106,7 +106,6 @@
     font-weight: 700;
     text-align: left;
   }
-
   h4 {
     font-size: 0.875rem;
     line-height: 1.4;
@@ -131,7 +130,7 @@
   .eyebrow {
     margin-bottom: 4px;
     color: var(--blue);
-    font-size: var(--meta);
+    font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -473,33 +472,58 @@
     margin-bottom: 8px;
   }
 
-  .inline-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+.inline-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 
-    li {
-      padding: 10px 12px;
-      background: var(--bg);
-    }
+  li {
+    position: relative;
+    min-width: 0;
+    padding: 10px 12px;
 
+    background: var(--bg);
+  }
+
+  b {
+    display: inline;
+    white-space: normal;
+  }
+}
+
+.how-setup .inline-list {
+  counter-reset: setup;
+
+  li {
+    counter-increment: setup;
+    padding-left: 30px;
+    text-indent: -15px;
+    line-height: 1.6;
+    width: 270px;
+    height: 63px;
     b {
-      display: block;
+      display: inline;
+      white-space: normal;
+
+      &::before {
+        content: counter(setup) ". ";
+        color: var(--blue);
+        font-weight: 700;
+      }
+    }
+
+    > output.live-tag {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      left: auto;
+      top: auto;
+      margin: 0;
+      max-width: calc(100% - 16px);
+      text-indent: 0;
     }
   }
-
-  .how-setup .inline-list {
-    counter-reset: setup;
-
-    li {
-      counter-increment: setup;
-    }
-
-    li b::before {
-      content: counter(setup) ". ";
-      color: var(--blue);
-    }
-  }
+}
 
   .ui--sched {
     padding-bottom: 10px;
@@ -958,7 +982,6 @@
 
   .final .live-tag {
     margin: 8px 0 0;
-    color: #9fe0c4;
   }
 
   .chip-item.is-live,
@@ -1131,32 +1154,58 @@
   }
 
   /* How it works: keep each title and description together. */
-  .how-setup .inline-list li {
-    position: relative;
-    display: block;
-    padding: 0 12px 27px;
-    margin-bottom: 8px;
-    line-height: 1.6;
+/* Fix title wrapping and live badge positioning */
 
-    b {
-      display: inline;
+
+.bookings-page {
+  .how-setup .inline-list {
+    li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 0;
+      min-height: 92px;
+      padding: 12px;
       margin: 0;
-      white-space: nowrap;
+      line-height: 1.55;
+      overflow: hidden;
     }
 
-    > .live-tag {
-      top: auto;
-      right: 0;
-      bottom: 0;
-      left: auto;
+    li b {
+      display: inline;
+      white-space: normal;
+    }
+
+    li b::before {
+      content: counter(setup) ". ";
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    li > output.live-tag {
+      position: static !important;
+      align-self: flex-end;
       display: inline-flex;
       width: fit-content;
       max-width: 100%;
-      margin: 0;
+      margin-top: 7px;
+      padding: 3px 7px;
+      overflow: hidden;
       white-space: nowrap;
+      text-overflow: ellipsis;
+      z-index: 1;
     }
-  }
+  
+}
 
+/* Keep automation cards separate */
+.bookings-page .automation-features .inline-list li {
+  position: relative;
+  padding-bottom: 30px;
+}
+
+  }
   /* Parents used as anchors for positioned Live tags. */
   .inline-list li,
   .chip-item,
@@ -1184,8 +1233,6 @@
     margin: 0;
     padding: 4px 9px;
     overflow: hidden;
-    border: 1px solid var(--tag-border, #dbe3f5);
-    border-radius: 6px;
     background: var(--tag-bg, #edf2ff);
     color: var(--tag-color, #344b91);
     font-size: 0.68rem;
@@ -1285,7 +1332,6 @@
 
   .final .live-tag {
     margin: 8px 0 0;
-    color: #9fe0c4;
   }
 
   @media (max-width: 600px) {
@@ -1308,4 +1354,413 @@
   bottom: 6px;
   left: auto;
   margin: 0;
+}
+
+/* =========================================
+   WELLCREATOR — NAVY PRICING SECTION
+========================================= */
+
+.bookings-page {
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  .plan {
+    --card-bg: #ffffff;
+    --card-border: #cbd3e3;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease,
+      transform 0.25s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: #52658f;
+      box-shadow: 0 12px 28px rgba(23, 37, 84, 0.10);
+    }
+
+    /* Centered plan label sitting on the top border */
+    > h3 {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: max-content;
+      max-width: calc(100% - 30px);
+      padding: 5px 22px;
+      background: #172554;
+      color: #ffffff;
+      border: 1px solid #172554;
+      border-radius: 7px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+    }
+   .plan_sub{
+    font-size: var(--h3);
+    line-height: 1.35;
+    font-weight: 700;
+    text-align: left;
+    position: absolute;
+    left: 9%;
+    top: -18px;
+    background-color: var(--bg);
+  }
+    .plan__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .plan-label {
+      display: block;
+      color: #263963;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .price {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      color: #172554;
+      font-size: 35px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      white-space: nowrap;
+
+      small {
+        color: #737f99;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+    }
+
+    .plan-description {
+      min-height: 48px;
+      margin: 0;
+      color: #667085;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .plan-divider {
+      height: 2px;
+      background: #e4e9f2;
+    }
+
+    .plan-features {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      padding: 0;
+      margin: 0 0 24px;
+      list-style: none;
+
+      li {
+        position: relative;
+        padding-left: 19px;
+        color: #3d4b66;
+        font-size: 14px;
+        line-height: 1.5;
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 8px;
+          left: 1px;
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #344b7b;
+        }
+      }
+    }
+
+    .plan__btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      margin-top: auto;
+      color: #ffffff;
+      background: #172554;
+      border: 1px solid #172554;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.25s ease;
+
+      &:hover {
+        background: #304477;
+        border-color: #304477;
+      }
+    }
+  }
+
+  /* Pro label and featured card */
+  .plan.plan--hot {
+    --card-bg: #f0f3fb;
+    --card-border: #263b70;
+
+    border: 1.5px solid #263b70;
+    box-shadow: 0 8px 24px rgba(23, 37, 84, 0.09);
+
+    > h3 {
+      background: #e8edf8;
+      color: #172554;
+      border-color: #263b70;
+    }
+
+    .badge {
+      position: absolute;
+      top: -13px;
+      left: 78%;
+      transform: translateX(-50%);
+      z-index: 3;
+      width: max-content;
+      padding: 5px 13px;
+      color: #ffffff;
+      background: #172554;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+    }
+
+    .plan__btn {
+      color: #ffffff;
+      background: #263b70;
+      border-color: #263b70;
+
+      &:hover {
+        background: #172554;
+        border-color: #172554;
+      }
+    }
+  }
+
+  /* Business card */
+  .plan:last-child:not(.plan--hot) {
+    --card-bg: #f5f7fc;
+    --card-border: #d6deec;
+
+    > h3 {
+      background: #dce4f3;
+      color: #172554;
+      border-color: #c3cee2;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 16px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .plans {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 26px;
+    }
+
+    .plan {
+      padding: 25px 18px 16px;
+
+      > h3 {
+        font-size: 19px;
+        padding: 4px 18px;
+      }
+
+      .price {
+        font-size: 30px;
+      }
+
+      .plan-description {
+        min-height: unset;
+      }
+    }
+  }
+}
+
+/* Responsive layout below the full 1120px wrapper plus its gutters. */
+@media (max-width: 1159.98px) {
+  .bookings-page {
+    .how-setup .inline-list li {
+      width: 100%;
+      height: auto;
+      text-indent: 0;
+      padding-bottom: 34px;
+    }
+
+    .booking-subheading,
+    .growth-item dt {
+      position: static;
+      overflow-wrap: anywhere;
+    }
+
+    .feature-item .booking-subheading {
+      background: transparent;
+    }
+
+    .feature-item em {
+      grid-area: 1 / 2;
+    }
+
+    .chip-item,
+    .feature-item,
+    .step-item,
+    .timeline-item,
+    .ind__head,
+    .final .wrap {
+      > output.live-tag {
+        position: static;
+        display: flex;
+        margin: 8px 0 0 auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .plan .plan__head {
+      flex-wrap: wrap;
+
+      > div:first-child {
+        flex: 1 1 9rem;
+        min-width: 0;
+      }
+
+      h3 {
+        left: 18px;
+        max-width: calc(100% - 36px);
+      }
+    }
+
+    .plan.plan--hot .badge {
+      left: auto;
+      right: 12px;
+      transform: none;
+    }
+
+    .ui__bar,
+    .live-row {
+      flex-wrap: wrap;
+    }
+
+    .ui--tag {
+      max-width: 100%;
+    }
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1050px) {
+  .bookings-page .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .bookings-page .feature-item em {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .bookings-page {
+    .ui--note {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .ui--note-message {
+      flex-basis: 100%;
+    }
+
+    .ui--tag {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .bookings-page {
+    .ui--stat,
+    .ui--tag {
+      grid-column: 1 / -1;
+    }
+
+    .plan .plan__head {
+      align-items: flex-start;
+      flex-direction: column;
+
+      > div:first-child {
+        flex: 0 1 auto;
+      }
+    }
+  }
+}
+
+@media (min-width: 600.01px) and (max-width: 1159.98px) {
+  .bookings-page .hero__ui {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-bottom: 0;
+
+    .ui--main {
+      grid-column: 1 / -1;
+    }
+
+    .ui--note,
+    .ui--tag,
+    .sample {
+      position: static;
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    .ui--tag {
+      grid-column: 1;
+      justify-self: end;
+    }
+
+    .ui--note {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .ui--note-message {
+      flex: 1 1 200px;
+    }
+
+    .sample {
+      grid-column: 1;
+      justify-self: end;
+    }
+  }
 }

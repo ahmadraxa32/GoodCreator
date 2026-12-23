@@ -1,6 +1,13 @@
 import React, { useState } from "react";
 import "./Portfolio.scss";
 
+// Local portfolio images
+import POSImage from "../../assets/pos.jpeg";
+import HRMImage from "../../assets/HRM.jpeg";
+import MysteryImage from "../../assets/MYSTERY.jpeg";
+import ChiragImage from "../../assets/CHIRAG.jpeg";
+import HostScopeImage from "../../assets/HOTSCOPE.jpeg";
+import IVRImage from "../../assets/IVR.jpeg";
 // =========================================
 // PROJECT DATA
 // =========================================
@@ -299,7 +306,7 @@ const projects = [
     id: 36,
     title: "POS System",
     category: "products",
-    image: "https://itsolution.team/images/products/pos-logo.png",
+    image: POSImage,
     imageFit: "contain",
     className: "wc-product-pos",
   },
@@ -307,7 +314,7 @@ const projects = [
     id: 37,
     title: "HRM System",
     category: "products",
-    image: "https://itsolution.team/images/products/hrm-logo.png",
+    image: HRMImage,
     imageFit: "contain",
     className: "wc-product-hrm",
   },
@@ -315,7 +322,7 @@ const projects = [
     id: 38,
     title: "Mystery Shopping",
     category: "products",
-    image: "https://itsolution.team/images/products/mystery-shopping-logo.png",
+    image: MysteryImage,
     imageFit: "contain",
     className: "wc-product-mystery",
   },
@@ -323,7 +330,7 @@ const projects = [
     id: 39,
     title: "Chirag",
     category: "products",
-    image: "https://itsolution.team/images/products/chirag-logo.png",
+    image: ChiragImage,
     imageFit: "contain",
     className: "wc-product-chirag",
   },
@@ -339,7 +346,7 @@ const projects = [
     id: 41,
     title: "Host Scope",
     category: "products",
-    image: "https://itsolution.team/images/products/host-scope-logo.png",
+    image: HostScopeImage,
     imageFit: "contain",
     className: "wc-product-host",
   },
@@ -371,7 +378,7 @@ const projects = [
     id: 45,
     title: "IVR System",
     category: "products",
-    image: "https://itsolution.team/images/products/ivr-logo.png",
+    image: IVRImage,
     imageFit: "contain",
     className: "wc-product-ivr",
   },
@@ -423,7 +430,7 @@ export default function Portfolio() {
             <p className="wc-label">Our Work</p>
 
             <h1>
-              Turning <em>Ideas</em> Into <em>Digital</em> Experiences
+              Turning Ideas Into <em>Digital</em> <em>Experiences</em>.
             </h1>
 
             <p className="wc-lead">
@@ -457,7 +464,7 @@ export default function Portfolio() {
             <p className="wc-label">Explore Our Work</p>
 
             <h2>
-              Our <em>Portfolio</em>
+              Our Portfolio
             </h2>
 
             <p>

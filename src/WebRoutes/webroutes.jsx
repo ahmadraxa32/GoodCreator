@@ -17,29 +17,34 @@ import MysteryShopping from "../Pages/MysteryShopping/MysteryShopping";
 import WebMaintenance from "../Pages/WebMaintenance/WebMaintenance";
 import WebsiteRedesign from "../Pages/WebsiteRedesign/WebsiteRedesign";
 import WellCreatorPOS from "../Pages/POS/POS";
+import Hrm from "../Pages/HRM/HRM";
+import NetworkPage from "../Pages/Network/Network";
 const WebRoutes = () => {
   return (
     <Routes>
-      <Route path="/" element={<Home/>} />
+      <Route path="/" element={<Home />} />
       <Route path="/saas-page" element={<SaasPage />} />
       <Route path="/bookings" element={<Bookings />} />
-      <Route path="/portfolio" element={<Portfolio/>} />
+      <Route path="/portfolio" element={<Portfolio />} />
       <Route path="/dotNetDev" element={<DotNetDevelopment />} />
       <Route path="/hire-a-devloper" element={<HireDevelopers />} />
       <Route path="/app-modernization" element={<AppModernization />} />
       <Route path="/refferal" element={<ReferralPage />} />
       <Route path="/discovery-phase" element={<DiscoveryPhase />} />
-      <Route path="/full-cycle-development" element={<FullCycleDevelopment />} />
+      <Route
+        path="/full-cycle-development"
+        element={<FullCycleDevelopment />}
+      />
       <Route path="/it-consulting" element={<ITConsulting />} />
       <Route path="/mvp-development" element={<MvpDevelopment />} />
       <Route path="/shopify-development" element={<Shopify />} />
       <Route path="/uiux-devlopment" element={<UIUXDesign />} />
       <Route path="/mystery-shopping" element={<MysteryShopping />} />
-            <Route path="/web-maintenance" element={<WebMaintenance />} />
-            <Route path="/website-redesign" element={<WebsiteRedesign />} />
-            <Route path="/pos" element={<WellCreatorPOS />} />
-
-      
+      <Route path="/web-maintenance" element={<WebMaintenance />} />
+      <Route path="/website-redesign" element={<WebsiteRedesign />} />
+      <Route path="/pos" element={<WellCreatorPOS />} />
+      <Route path="/hrm" element={<Hrm />} />
+      <Route path="/network" element={<NetworkPage />} />
     </Routes>
   );
 };

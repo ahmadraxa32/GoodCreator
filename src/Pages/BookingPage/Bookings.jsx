@@ -423,7 +423,7 @@ const AUTO = [
 const CHECKS = [
   ["Opening hours", "9:00 am to 5:00 pm"],
   ["Dr Lee", "Lunch at 12:00pm"],
-  ["Room 1", "free all day"],
+  ["Room 1", "Free All Day"],
   ["Already booked", "3 patients"],
   ["Your rules", "15 min between"],
   ["Free to book", "6 times"],
@@ -548,7 +548,7 @@ const PLANS = [
   {
     name: "Pro",
     price: "£9.99",
-    per: " / month",
+    per: " per-month",
     cta: "Try Pro free for 14 days",
     hot: true,
     items: [
@@ -562,7 +562,7 @@ const PLANS = [
   {
     name: "Business",
     price: "£24.99",
-    per: " / month",
+    per: " per-month",
     cta: "Get started",
     items: [
       "Unlimited staff & locations",
@@ -864,72 +864,97 @@ const Bookings = () => {
               Every new company gets 14 days of Pro free, no card needed. Every
               plan has unlimited customers and services.
             </p>
-            <div className="plans">
-              {/* Free Plan */}
-              <div className="plan">
-                <div className="plan__head">
-                  <h3>Free</h3>
-                  <div className="price">
-                    £0 <small>/month</small>
-                  </div>
-                </div>
 
-                <p>Get started with essential booking features.</p>
+<div className="plans">
 
-                <ul>
-                  <li>Online booking page</li>
-                  <li>Basic appointment management</li>
-                  <li>Customer management</li>
-                  <li>Email notifications</li>
-                </ul>
+  {/* FREE PLAN */}
+  <div className="plan">
+    <div className="plan__head">
+      <div>
+        <span className="plan-label">GET STARTED</span>
+        <h3 className="plan_sub">Free</h3>
+      </div>
+      <div className="price">
+        £0 <small>per-month</small>
+      </div>
+    </div>
 
-                <button className="plan__btn">Get Started</button>
-              </div>
+    <p className="plan-description">
+      Everything you need to start accepting bookings online.
+    </p>
 
-              {/* Pro Plan */}
-              <div className="plan plan--hot">
-                <span className="badge">Popular</span>
+    <div className="plan-divider" />
 
-                <div className="plan__head">
-                  <h3>Pro</h3>
-                  <div className="price">
-                    £19 <small>/month</small>
-                  </div>
-                </div>
+    <ul className="plan-features">
+      <li>Online booking page</li>
+      <li>Basic appointment management</li>
+      <li>Customer management</li>
+      <li>Email notifications</li>
+    </ul>
 
-                <p>More control and tools to grow your business.</p>
+    <button className="plan__btn">Get Started</button>
+  </div>
 
-                <ul>
-                  <li>Everything in Free</li>
-                  <li>Advanced scheduling</li>
-                  <li>Automated reminders</li>
-                  <li>Reports and analytics</li>
-                </ul>
+  {/* PRO PLAN */}
+  <div className="plan plan--hot">
+    <span className="badge">MOST POPULAR</span>
 
-                <button className="plan__btn">Choose Pro</button>
-              </div>
+    <div className="plan__head">
+      <div>
+        <span className="plan-label">FOR GROWING TEAMS</span>
+        <h3 className="plan_sub" >Pro</h3>
+      </div>
+      <div className="price">
+        £19 <small>per-month</small>
+      </div>
+    </div>
 
-              {/* Business Plan */}
-              <div className="plan">
-                <div className="plan__head">
-                  <h3>Business</h3>
-                  <div className="price">
-                    £39 <small>/month</small>
-                  </div>
-                </div>
+    <p className="plan-description">
+      Advanced tools and automation to grow your business faster.
+    </p>
 
-                <p>Advanced features for growing teams.</p>
+    <div className="plan-divider" />
 
-                <ul>
-                  <li>Everything in Pro</li>
-                  <li>Multiple staff accounts</li>
-                  <li>Advanced reporting</li>
-                  <li>Priority support</li>
-                </ul>
+    <ul className="plan-features">
+      <li>Everything included in Free</li>
+      <li>Advanced scheduling and availability</li>
+      <li>Automated reminders and notifications</li>
+      <li>Reports and business analytics</li>
+    </ul>
 
-                <button className="plan__btn">Choose Business</button>
-              </div>
-            </div>
+    <button className="plan__btn">Choose Pro </button>
+  </div>
+
+  {/* BUSINESS PLAN */}
+  <div className="plan">
+    <div className="plan__head">
+      <div>
+        <span className="plan-label">FOR ESTABLISHED BUSINESSES</span>
+        <h3 className="plan_sub" >Business</h3>
+      </div>
+      <div className="price">
+        £39 <small>per-month</small>
+      </div>
+    </div>
+
+    <p className="plan-description">
+      Complete flexibility and control for larger operations.
+    </p>
+
+    <div className="plan-divider" />
+
+    <ul className="plan-features">
+      <li>Everything included in Pro</li>
+      <li>Multiple staff accounts and locations</li>
+      <li>Advanced reporting and insights</li>
+      <li>Priority customer support</li>
+    </ul>
+
+    <button className="plan__btn">Choose Business</button>
+  </div>
+
+</div>
+
           </div>
         </section>
 
